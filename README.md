@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title> 
 </head>
 <body>
     <div align="center">
   <img src="https://codewithmuhilan.com/Extra-Assets/lightwind-logo.png" alt="Lightswind UI Logo" width="180" />
   
-  <h1 align="center">Lightswind UI 3.0.0</h1>
+  <h1 align="center">Lightswind UI 3.0.6</h1>
   
   <p align="center">
     <b>Create stunning web applications effortlessly with Lightwind UI. Access 100+ customizable cli components, blocks, and templates for various applications—from dashboards to resource pages and catalog displays. Available in React, these pre-built animated elements are fully customizable, helping you craft user-friendly, visually appealing apps without starting from scratch.</b>
@@ -147,111 +146,163 @@ Lightswind UI includes a comprehensive set of components:
 
 ### Our Components List
 
-<h3 className="text-xl font-bold mb-2">Animated Component</h3>
-<ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-muted-foreground">
-  <li>3D Hover Gallery</li>
-  <li>3D Image Gallery</li>
-  <li>3d Image Ring</li>
-  <li>3D Marquee</li>
-  <li>3D Carousel</li>
-  <li>Animated Bubble Particles</li>
-  <li>Animated Ocean Waves</li>
-  <li>Aurora Text</li>
-  <li>Border Beam</li>
-  <li>Canvas Confetti Cursor</li>
-  <li>Code Hover Cards</li>
-  <li>Confetti Button</li>
-  <li>Count Up</li>
-  <li>Dynamic Navigation</li>
-  <li>Glowing Cards</li>
-  <li>Gradient Button</li>
-  <li>Grid & Dot Backgrounds</li>
-  <li>Hamburger Menu Overlay</li>
-  <li>Interactive Gradient Card</li>
-  <li>Lens</li>
-  <li>Magic Cursor</li>
-  <li>Magic Loader</li>
-  <li>Morphing Navigation</li>
-  <li>Particle Orbit Effect</li>
-  <li>Password Strength Indicator</li>
-  <li>Scrolling Cube Carousel</li>
-  <li>Scroll Timeline</li>
-  <li>Scroll Reveal</li>
-  <li>Seasonal Hover Cards</li>
-  <li>Shiny Text</li>
-  <li>Sliding Logo Marquee</li>
-  <li>Smokey Cursor</li>
-  <li>Smooth Cursor</li>
-  <li>Team Carousel</li>
-  <li>Typewriter Input</li>
-  <li>Woofy Hover Image</li>
+<ul className="space-y-4">
+  <li>
+    <h3 className="text-xl font-bold mb-2">Get Started</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Introduction</li>
+      <li>Installation</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Background</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Animated Wave</li>
+      <li>Animated Bubble Particles</li>
+      <li>Animated Ocean Waves</li>
+      <li>Grid & Dot Backgrounds</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Text</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Aurora Text</li>
+      <li>Scroll Reveal</li>
+      <li>Shiny Text</li>
+      <li>Typewriter Input</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Button</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Border Beam</li>
+      <li>Confetti Button</li>
+      <li>Gradient Button</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">3D Elements</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>3d Image Ring</li>
+      <li>3D Carousel</li>
+      <li>3D Marquee</li>
+      <li>3D Hover Gallery</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Cursor</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Canvas Confetti Cursor</li>
+      <li>Magic Cursor</li>
+      <li>Particle Orbit Effect</li>
+      <li>Smokey Cursor</li>
+      <li>Smooth Cursor</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Components</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Animated Notification</li>
+      <li>Code Hover Cards</li>
+      <li>Count Up</li>
+      <li>Dynamic Navigation</li>
+      <li>Glowing Cards</li>
+      <li>Hamburger Menu Overlay</li>
+      <li>Interactive Gradient Card</li>
+      <li>Lens</li>
+      <li>Magic Loader</li>
+      <li>Morphing Navigation</li>
+      <li>Password Strength Indicator</li>
+      <li>Scroll Stack</li>
+      <li>Scroll Timeline</li>
+      <li>Seasonal Hover Cards</li>
+      <li>Sliding Logo Marquee</li>
+      <li>Team Carousel</li>
+      <li>Woofy Hover Image</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Layout</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Accordion</li>
+      <li>Aspect Ratio</li>
+      <li>Resizable</li>
+      <li>Scroll Area</li>
+      <li>Separator</li>
+      <li>Tabs</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">UI Elements</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Alert</li>
+      <li>Alert Dialog</li>
+      <li>Avatar</li>
+      <li>Badge</li>
+      <li>Button</li>
+      <li>Card</li>
+      <li>Carousel</li>
+      <li>Chart</li>
+      <li>Collapsible</li>
+      <li>Context Menu</li>
+      <li>Dialog</li>
+      <li>Drawer</li>
+      <li>Dropdown Menu</li>
+      <li>Hover Card</li>
+      <li>Popover</li>
+      <li>Progress</li>
+      <li>Sheet</li>
+      <li>Skeleton</li>
+      <li>Table</li>
+      <li>Toast</li>
+      <li>Tooltip</li>
+      <li>Top Loader</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Form Controls</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Calendar</li>
+      <li>Checkbox</li>
+      <li>Command</li>
+      <li>Form</li>
+      <li>Input</li>
+      <li>Input OTP</li>
+      <li>Label</li>
+      <li>Radio Group</li>
+      <li>Select</li>
+      <li>Slider</li>
+      <li>Switch</li>
+      <li>Textarea</li>
+      <li>Toggle</li>
+      <li>Toggle Group</li>
+    </ul>
+  </li>
+
+  <li>
+    <h3 className="text-xl font-bold mb-2">Navigation</h3>
+    <ul className="ml-4 list-disc text-sm text-muted-foreground">
+      <li>Breadcrumb</li>
+      <li>Command</li>
+      <li>Dock</li>
+      <li>Menubar</li>
+      <li>Navigation Menu</li>
+      <li>Pagination</li>
+      <li>Sidebar</li>
+    </ul>
+  </li>
 </ul>
 
-<h3 className="text-xl font-bold mb-2">UI Elements</h3>
-<ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-muted-foreground">
-  <li>Alert</li>
-  <li>Alert Dialog</li>
-  <li>Avatar</li>
-  <li>Badge</li>
-  <li>Button</li>
-  <li>Card</li>
-  <li>Carousel</li>
-  <li>Chart</li>
-  <li>Collapsible</li>
-  <li>Confetti Button</li>
-  <li>Context Menu</li>
-  <li>Dialog</li>
-  <li>Drawer</li>
-  <li>Dropdown Menu</li>
-  <li>Hover Card</li>
-  <li>Popover</li>
-  <li>Progress</li>
-  <li>Sheet</li>
-  <li>Skeleton</li>
-  <li>Table</li>
-  <li>Toast</li>
-  <li>Tooltip</li>
-  <li>Top Loader</li>
-</ul>
 
-<h3 className="text-xl font-bold mt-8 mb-2">Form Controls</h3>
-<ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-muted-foreground">
-  <li>Calendar</li>
-  <li>Checkbox</li>
-  <li>Command</li>
-  <li>Form</li>
-  <li>Input</li>
-  <li>Input OTP</li>
-  <li>Label</li>
-  <li>Radio Group</li>
-  <li>Select</li>
-  <li>Slider</li>
-  <li>Switch</li>
-  <li>Textarea</li>
-  <li>Toggle</li>
-  <li>Toggle Group</li>
-</ul>
-
-<h3 className="text-xl font-bold mt-8 mb-2">Layout</h3>
-<ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-muted-foreground">
-  <li>Accordion</li>
-  <li>Aspect Ratio</li>
-  <li>Resizable</li>
-  <li>Scroll Area</li>
-  <li>Separator</li>
-  <li>Tabs</li>
-</ul>
-
-<h3 className="text-xl font-bold mt-8 mb-2">Navigation</h3>
-<ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-muted-foreground">
-  <li>Breadcrumb</li>
-  <li>Command</li>
-  <li>Dock</li>
-  <li>Menubar</li>
-  <li>Navigation Menu</li>
-  <li>Pagination</li>
-  <li>Sidebar</li>
-</ul>
 
 
 ## 🌈 Theming System
@@ -306,6 +357,10 @@ We welcome contributions to Lightswind UI! Here's how you can help:
 
 ### Version 3.0.3 (July 2025)
 - 🎉 Added 10+ Animated Components
+-  Rectified the old components bugs
+
+### Version 3.0.6 (July 2025)
+- 🎉 Added 5+ Animated Components
 -  Rectified the old components bugs
 
 ## 📄 License

@@ -59,7 +59,7 @@ module.exports = plugin(
       "--background": "0 0% 0%",
       "--foreground": "0 0% 100%",
 
-      "--card": "0 0% 5%",
+      "--card": "#0a0a0a",
       "--card-foreground": "0 0% 100%",
 
       "--popover": "0 0% 5%",
@@ -247,14 +247,14 @@ module.exports = plugin(
       transition: "backdrop-filter 0.2s ease",
     },
   ".dark .border": {
-    borderColor: "hsl(var(--border))",
+  borderColor: '#1a1b1b',
   },
  '.border': {
       borderWidth: '1px',
       borderColor: colors.gray[200],
     },
     '.dark .border': {
-      borderColor: colors.gray[800],
+  borderColor: '#1a1b1b',
     },
 
     });
@@ -760,11 +760,11 @@ colors: {
   "destructive-foreground": "hsl(var(--destructive-foreground))",
 
     border: {
-    DEFAULT: "hsl(var(--border))",
+    DEFAULT:'#1a1b1b',
     "2": "var(--darklw-2)",
   },
   input: "hsl(var(--input))",
-  ring: "hsl(var(--ring))", 
+  ring: "hsl(var(--ring))",
 
   // Scrollbar colors
   "scrollbar-thumb": "hsl(var(--scrollbar-thumb))",
