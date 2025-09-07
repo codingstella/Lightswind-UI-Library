@@ -86,6 +86,9 @@ pnpm add lightswind
 
 <h2>Step 3: Initialize Components</h2>
 <p>Set up Lightswind UI components in your project structure.</p>
+
+<br/>
+
 <h3>Full Setup</h3>
 <p>Our CLI tool will automatically install all components, utilities, and styles to your project.</p>
 
