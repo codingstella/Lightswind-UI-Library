@@ -112,6 +112,8 @@ Copies CSS styles
 Places the `lightswind.css` file in `src/components/lightswind.css`.
 </span>
 
+<br/>
+
 <h3>Individual Component</h3>
 <p>Use the CLI to install only the components you need. Replace `[component-name]` with the desired component (e.g., `button`, `card`, `dialog`).</p>
 
