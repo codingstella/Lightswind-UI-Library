@@ -93,7 +93,7 @@ pnpm add lightswind
 npx create-lightswind
 ```
 
-```bash
+<span>
 What this command does?
 
 Creates src/components/lightswind src/components/lightswind folder
@@ -110,7 +110,7 @@ Includes comprehensive type definitions for all components.
 
 Copies CSS styles
 Places the `lightswind.css` file in `src/components/lightswind.css`.
-```
+</span>
 
 <h3>Individual Component</h3>
 <p>Use the CLI to install only the components you need. Replace `[component-name]` with the desired component (e.g., `button`, `card`, `dialog`).</p>
@@ -119,7 +119,7 @@ Places the `lightswind.css` file in `src/components/lightswind.css`.
 npx create-lightswind button
 ```
 
-```bash
+<span>
 What this command does?
 
 Copies the component file to src/components/lightswind
@@ -130,7 +130,7 @@ Any necessary helper functions or utilities for the component are included.
 
 Copies the main Lightswind CSS to src/components/lightswind.css
 The core styles for Lightswind UI are provided.
-```
+</span>
 
 <h2>Step 4: Configure Styles</h2>
 <p>Integrate Lightswind UI's core styles into your project using one of the methods below.</p>
