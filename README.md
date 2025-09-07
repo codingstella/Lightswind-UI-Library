@@ -70,6 +70,9 @@ export default defineConfig({
 })
 ``` -->
 
+<br/>
+
+
 <h2>Step 2: Install Lightswind UI Package</h2>
 <p>Add the Lightswind UI package to your project dependencies.</p>
 
@@ -84,10 +87,11 @@ yarn add lightswind
 pnpm add lightswind
 ```
 
+<br/>
+
+
 <h2>Step 3: Initialize Components</h2>
 <p>Set up Lightswind UI components in your project structure.</p>
-
-<br/>
 
 <h3>Full Setup</h3>
 <p>Our CLI tool will automatically install all components, utilities, and styles to your project.</p>
@@ -115,8 +119,6 @@ Copies CSS styles
 Places the `lightswind.css` file in `src/components/lightswind.css`.
 </span>
 
-<br/>
-
 <h3>Individual Component</h3>
 <p>Use the CLI to install only the components you need. Replace `[component-name]` with the desired component (e.g., `button`, `card`, `dialog`).</p>
 
@@ -136,6 +138,9 @@ Any necessary helper functions or utilities for the component are included.
 Copies the main Lightswind CSS to src/components/lightswind.css
 The core styles for Lightswind UI are provided.
 </span>
+
+<br/>
+
 
 <h2>Step 4: Configure Styles</h2>
 <p>Integrate Lightswind UI's core styles into your project using one of the methods below.</p>
@@ -178,6 +183,8 @@ module.exports = {
 
 @import "@/components/lightswind/lightswind.css";
 ```
+
+<br/>
 
 <h2>Final Step: Using Components</h2>
 <p>Start building your interface with Lightswind UI components.</p>
