@@ -3,7 +3,7 @@
 
 <br/>
 
-<img src="https://firebasestorage.googleapis.com/v0/b/codewithmuhilandb.appspot.com/o/uploads%2Flightwind-logo.png?alt=media&token=6ba956f1-994c-46ca-9eda-6e46b5662eb9" alt="Lightswind UI" width="100" />
+<img src="https://lightswind.com/favicon.png" alt="Lightswind UI" width="100" />
 
 <br/>
 <br/>
@@ -17,8 +17,8 @@
 
 [![npm version](https://img.shields.io/npm/v/lightswind?style=flat-square&label=npm&color=0ea5e9)](https://www.npmjs.com/package/lightswind)
 [![npm downloads](https://img.shields.io/npm/dm/lightswind?style=flat-square&label=downloads&color=10b981)](https://www.npmjs.com/package/lightswind)
-[![GitHub stars](https://img.shields.io/github/stars/codewithMUHILAN/Lightswind-UI-Library?style=flat-square&label=stars&color=f59e0b)](https://github.com/codewithMUHILAN/Lightswind-UI-Library)
-[![License](https://img.shields.io/github/license/codewithMUHILAN/Lightswind-UI-Library?style=flat-square&color=8b5cf6)](./LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/codingstella/Lightswind-UI-Library?style=flat-square&label=stars&color=f59e0b)](https://github.com/codingstella/Lightswind-UI-Library)
+[![License](https://img.shields.io/github/license/codingstella/Lightswind-UI-Library?style=flat-square&color=8b5cf6)](./LICENSE)
 
 <br/>
 
@@ -386,7 +386,7 @@ export default config;
 
 Contributions, bug reports, and feature requests are welcome!
 
-1. Fork the [repository](https://github.com/codewithMUHILAN/Lightswind-UI-Library)
+1. Fork the [repository](https://github.com/codingstella/Lightswind-UI-Library)
 2. Create your feature branch: `git checkout -b feature/my-component`
 3. Commit your changes: `git commit -m 'feat: add my-component'`
 4. Push to the branch: `git push origin feature/my-component`
@@ -406,14 +406,13 @@ Licensed under the **MIT License**. See [LICENSE](./LICENSE) for details.
 
 <div align="center">
 
-**Built with passion by [Code with Muhilan](https://codewithmuhilan.com)**
+**Built with passion by [CodingStella](https://codingstella.com)**
 
 [![Website](https://img.shields.io/badge/Website-lightswind.com-0ea5e9?style=flat-square)](https://lightswind.com)
-[![Instagram](https://img.shields.io/badge/Instagram-@codewith__muhilan-e1306c?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/codewith_muhilan/)
 [![npm](https://img.shields.io/badge/npm-lightswind-cb3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/lightswind)
 
 <br/>
 
-*If Lightswind UI helped you ship faster, please consider giving it a ⭐ on [GitHub](https://github.com/codewithMUHILAN/Lightswind-UI-Library).*
+*If Lightswind UI helped you ship faster, please consider giving it a ⭐ on [GitHub](https://github.com/codingstella/Lightswind-UI-Library).*
 
 </div>

@@ -4,7 +4,7 @@
   "type": "lightswind:ui",
   "title": "Toaster",
   "description": "A root-level component to render toast notifications.",
-  "author": "codewithmuhilan <https://lightswind.com>",
+  "author": "CodingStella <https://codingstella.com>",
   "meta": {
     "category": "ui"
   },

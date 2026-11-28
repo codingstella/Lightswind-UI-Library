@@ -202,7 +202,7 @@ export const HangingIdCard = ({
                 </p>
                 <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm mt-1 shadow-inner">
                   <img
-                    src="https://firebasestorage.googleapis.com/v0/b/codewithmuhilandb.appspot.com/o/uploads%2Flightwind-logo.png?alt=media&token=6ba956f1-994c-46ca-9eda-6e46b5662eb9"
+                    src="https://lightswind.com/favicon.png"
                     alt="logo"
                     className="h-9 w-9 object-contain filter brightness-0 invert"
                   />

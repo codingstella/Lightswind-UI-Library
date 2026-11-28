@@ -276,7 +276,7 @@ const ThreeDSlider: React.FC<ThreeDSliderProps> = ({
             <div className="absolute inset-0 z-0 pointer-events-none">
                 <div className="absolute top-0 left-[90px] w-[10px] h-full border border-y-0 border-white/15"></div>
                 <div className="absolute bottom-0 left-[30px] text-white/40 rotate-[-90deg] transform-origin-[0%_10%] text-[9px] uppercase leading-relaxed">
-                    Code With Muhilan
+                    CodingStella
                 </div>
             </div>
         </div>

@@ -4,7 +4,7 @@
   "type": "lightswind:ui",
   "title": "Accordion",
   "description": "A WAI-ARIA compliant animated accordion built with custom React states.",
-  "author": "codewithmuhilan <https://lightswind.com>",
+  "author": "CodingStella <https://codingstella.com>",
   "meta": {
     "category": "layout"
   },
