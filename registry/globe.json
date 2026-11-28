@@ -4,7 +4,7 @@
   "type": "lightswind:ui",
   "title": "Globe",
   "description": "A WebGL interactive 3D globe with drag rotation.",
-  "author": "codewithmuhilan <https://lightswind.com>",
+  "author": "CodingStella <https://codingstella.com>",
   "meta": {
     "category": "components"
   },

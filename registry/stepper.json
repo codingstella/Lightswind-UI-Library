@@ -4,7 +4,7 @@
   "type": "lightswind:ui",
   "title": "Stepper",
   "description": "A sleek animated increment/decrement stepper with spring physics, number-flip transitions, and boundary-aware disabled states.",
-  "author": "codewithmuhilan <https://lightswind.com>",
+  "author": "CodingStella <https://codingstella.com>",
   "meta": {
     "category": "ui"
   },

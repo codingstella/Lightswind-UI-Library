@@ -2,9 +2,9 @@
 
 // --- CONFIGURATION ---
 // REPLACE with your actual GitHub repository details
-const GITHUB_OWNER = "codewithMUHILAN";
+const GITHUB_OWNER = "codingstella";
 const GITHUB_REPO = "Lightswind-UI-Library";
-const GITHUB_BRANCH = "master";
+const GITHUB_BRANCH = "Master";
 
 // Use an environment variable for your GitHub Personal Access Token (PAT)
 // This is necessary for rate limiting and fetching private content (if applicable)

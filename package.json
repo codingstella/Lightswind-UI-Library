@@ -70,7 +70,10 @@
     "react-templates",
     "tailwind-css-sections"
   ],
-  "author": "@codewithmuhilan",
+  "author": {
+    "name": "CodingStella",
+    "url": "https://codingstella.com"
+  },
   "license": "MIT",
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
