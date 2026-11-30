@@ -1,0 +1,112 @@
+{
+  "name": "lightswind",
+  "homepage": "https://lightswind.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codingstella/Lightswind-UI-Library.git"
+  },
+  "version": "3.2.6",
+  "description": "A collection of beautifully crafted React Components, Blocks & Templates for Modern Developers. Create stunning web applications effortlessly by using our 160+ professional and animated react components.",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "exports": {
+    ".": "./dist/index.js",
+    "./plugin": "./plugin.js",
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "src/components/lib",
+    "src/components/hooks",
+    "src/styles",
+    "plugin.js"
+  ],
+  "bin": {
+    "lightswind": "bin/lightswind.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "pretest": "npm run build",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "keywords": [
+    "component-library",
+    "ui-components",
+    "tailwind",
+    "react-components",
+    "tailwindcss",
+    "tailwind-css",
+    "alpinejs",
+    "tailwindui",
+    "tailwind-ui",
+    "tailwind-blocks",
+    "lightswind",
+    "lightswind 3.0",
+    "lightswind-ui",
+    "css",
+    "html",
+    "template",
+    "components",
+    "ui",
+    "landing-page",
+    "blocks",
+    "free",
+    "tailwind-ui",
+    "reactjs",
+    "frontend",
+    "web-development",
+    "responsive-design",
+    "design-system",
+    "ui-kit",
+    "react-ui",
+    "javascript",
+    "frontend-components",
+    "design-library",
+    "ui-library",
+    "web-components",
+    "react",
+    "single-page-applications",
+    "high-performance",
+    "reusable-components",
+    "react-templates",
+    "tailwind-css-sections"
+  ],
+  "author": {
+    "name": "CodingStella",
+    "url": "https://codingstella.com"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
+    "fs-extra": "^11.3.0",
+    "fuse.js": "^7.5.0",
+    "tailwind-merge": "^2.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.25",
+    "@types/react": "^18.2.64",
+    "@types/react-dom": "^18.2.21",
+    "autoprefixer": "^10.4.20",
+    "cssnano": "^7.0.6",
+    "javascript-obfuscator": "^4.1.1",
+    "postcss": "^8.4.49",
+    "prettier": "^3.2.5",
+    "prettier-plugin-tailwindcss": "^0.5.14",
+    "tailwindcss": "^4",
+    "terser": "^5.36.0",
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.2"
+  },
+  "overrides": {
+    "esbuild": "^0.28.2"
+  }
+}
