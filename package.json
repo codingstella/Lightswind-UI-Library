@@ -1,6 +1,10 @@
 {
   "name": "lightswind",
   "homepage": "https://lightswind.com/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codingstella/Lightswind-UI-Library.git"
+  },
   "version": "3.2.6",
   "description": "A collection of beautifully crafted React Components, Blocks & Templates for Modern Developers. Create stunning web applications effortlessly by using our 160+ professional and animated react components.",
   "main": "dist/index.js",
