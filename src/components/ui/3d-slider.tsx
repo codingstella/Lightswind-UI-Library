@@ -1,286 +1,258 @@
-import React, { useState, useEffect, useCallback, useRef, CSSProperties } from 'react';
+"use client";
+
+import React, { useEffect, useRef, CSSProperties } from "react";
 
 // --- Type Definitions ---
-
 export interface SliderItemData {
-    title: string;
-    num: string;
-    imageUrl: string;
-    data?: any;
+  title: string;
+  num: string;
+  imageUrl: string;
+  data?: any;
 }
 
 interface ThreeDSliderProps {
-    items: SliderItemData[];
-    speedWheel?: number;
-    speedDrag?: number;
-    containerStyle?: CSSProperties;
-    onItemClick?: (item: SliderItemData, index: number) => void;
+  items: SliderItemData[];
+  speedWheel?: number;
+  speedDrag?: number;
+  containerStyle?: CSSProperties;
+  className?: string;
+  onItemClick?: (item: SliderItemData, index: number) => void;
 }
 
-// --- Sub-Component: SliderItem (Pure DOM, no Motion overhead) ---
+// ─── Pure DOM card renderer (no React re-renders in the hot path) ────────────
+function createCard(item: SliderItemData, index: number): HTMLDivElement {
+  const card = document.createElement("div");
+  card.className =
+    "absolute top-1/2 left-1/2 cursor-pointer select-none rounded-2xl shadow-2xl bg-zinc-900 overflow-hidden border border-white/10";
+  card.style.cssText = `
+    --w: clamp(180px, 28vw, 280px);
+    --h: clamp(240px, 36vw, 380px);
+    width: var(--w); height: var(--h);
+    margin-top: calc(var(--h) / -2);
+    margin-left: calc(var(--w) / -2);
+    will-change: transform, opacity;
+    contain: layout style paint;
+    transition: none;
+    display: block;
+  `;
 
-interface SliderItemProps {
-    item: SliderItemData;
-    index: number;
-    onClick: () => void;
+  // inner wrapper
+  const inner = document.createElement("div");
+  inner.style.cssText = "position:absolute;inset:0;z-index:10;";
+  inner.dataset.inner = "true";
+
+  // gradient overlay
+  const grad = document.createElement("div");
+  grad.style.cssText =
+    "position:absolute;inset:0;z-index:10;background:linear-gradient(to bottom,rgba(0,0,0,.4) 0%,transparent 50%,rgba(0,0,0,.8) 100%);";
+
+  // number
+  const num = document.createElement("div");
+  num.style.cssText =
+    "position:absolute;z-index:20;color:rgba(255,255,255,.9);font-weight:900;top:12px;left:20px;font-size:clamp(28px,6vw,64px);letter-spacing:-0.04em;opacity:.8;";
+  num.textContent = item.num;
+
+  // title
+  const title = document.createElement("div");
+  title.style.cssText =
+    "position:absolute;z-index:20;color:#fff;font-weight:700;bottom:20px;left:20px;font-size:clamp(18px,2.5vw,26px);letter-spacing:-0.02em;text-shadow:0 2px 8px rgba(0,0,0,.5);";
+  title.textContent = item.title;
+
+  // image
+  const img = document.createElement("img");
+  img.src = item.imageUrl;
+  img.alt = item.title;
+  img.loading = index < 3 ? "eager" : "lazy";
+  img.decoding = "async";
+  img.style.cssText =
+    "width:100%;height:100%;object-fit:cover;pointer-events:none;display:block;";
+
+  inner.appendChild(grad);
+  inner.appendChild(num);
+  inner.appendChild(title);
+  inner.appendChild(img);
+  card.appendChild(inner);
+
+  return card;
 }
 
-// We use forwardRef to expose the DOM element to the parent for direct manipulation
-const SliderItem = React.forwardRef<HTMLDivElement, SliderItemProps>(({ item, onClick }, ref) => {
-    return (
-        <div
-            ref={ref}
-            className="absolute top-1/2 left-1/2 cursor-pointer select-none rounded-xl 
-                shadow-2xl bg-black transform-origin-[0%_100%] pointer-events-auto
-                w-[var(--width)] h-[var(--height)]
-                -mt-[calc(var(--height)/2)] -ml-[calc(var(--width)/2)]
-                overflow-hidden will-change-transform"
-            style={{
-                '--width': 'clamp(150px, 30vw, 300px)',
-                '--height': 'clamp(200px, 40vw, 400px)',
-                transition: 'none', // Critical: handle animation purely via JS
-                display: 'block', // Ensure initial visibility
-            } as CSSProperties & { [key: string]: any }}
-            onClick={onClick}
-        >
-            <div
-                className="slider-item-content absolute inset-0 z-10 transition-opacity duration-300 ease-out will-change-opacity"
-                style={{ opacity: 1 }} // Initial opacity
-            >
-                {/* Overlay for gradient effect */}
-                <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/30 via-transparent via-50% to-black/50"></div>
-
-                {/* Title */}
-                <div className="absolute z-10 text-white bottom-5 left-5 text-[clamp(20px,3vw,30px)] drop-shadow-md">
-                    {item.title}
-                </div>
-
-                {/* Number */}
-                <div className="absolute z-10 text-white top-2.5 left-5 text-[clamp(20px,10vw,80px)]">
-                    {item.num}
-                </div>
-
-                {/* Image */}
-                <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="w-full h-full object-cover pointer-events-none"
-                    loading="lazy"
-                    decoding="async"
-                />
-            </div>
-        </div>
-    );
-});
-
-SliderItem.displayName = 'SliderItem';
-
-// --- Main Component: ThreeDSlider ---
-
+// ─── Main Component ───────────────────────────────────────────────────────────
 const ThreeDSlider: React.FC<ThreeDSliderProps> = ({
-    items,
-    speedWheel = 0.05,
-    speedDrag = -0.15,
-    containerStyle = {},
-    onItemClick,
+  items,
+  speedWheel = 0.04,
+  speedDrag = -0.15,
+  containerStyle = {},
+  className = "",
+  onItemClick,
 }) => {
-    // Refs for state that updates 60fps without re-renders
-    const progressRef = useRef(50);
-    const targetProgressRef = useRef(50); // For smooth damping
-    const isDownRef = useRef(false);
-    const startXRef = useRef(0);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const rafRef = useRef<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  // Keep callback ref stable without causing re-renders
+  const onItemClickRef = useRef(onItemClick);
+  useEffect(() => { onItemClickRef.current = onItemClick; }, [onItemClick]);
 
-    // Array of refs to children elements
-    const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-    // Cache for DOM updates to prevent layout thrashing
-    const cacheRef = useRef<Record<number, { transform: string, zIndex: string, opacity: string }>>({});
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || items.length === 0) return;
 
     const numItems = items.length;
 
-    // --- Animation Loop ---
-    const update = useCallback(() => {
-        if (!itemRefs.current.length) return;
+    // ── State (all in plain refs, zero React state) ──
+    let progress = 50;
+    let targetProgress = 50;
+    let isDown = false;
+    let startX = 0;
+    let rafId: number | null = null;
+    let isAnimating = false;
 
-        // Lerp for buttery smoothness
-        progressRef.current += (targetProgressRef.current - progressRef.current) * 0.1;
+    // ── Build DOM cards ──
+    const cards: HTMLDivElement[] = items.map((item, i) => createCard(item, i));
+    cards.forEach((card, i) => {
+      card.addEventListener("click", () => {
+        const denom = numItems > 1 ? numItems - 1 : 1;
+        targetProgress = (i / denom) * 100;
+        startLoop();
+        onItemClickRef.current?.(items[i], i);
+      }, { passive: true });
+      container.appendChild(card);
+    });
 
-        const progress = progressRef.current;
-        const clamped = Math.max(0, Math.min(progress, 100));
+    // ── Transform cache to skip identical writes ──
+    const cache: { tx: string; ty: string; rot: string; z: string; op: string }[] =
+      items.map(() => ({ tx: "", ty: "", rot: "", z: "", op: "" }));
 
-        // Continuous index
-        const activeFloat = clamped / 100 * (numItems - 1);
+    // ── Core update — pure math, direct DOM writes ──
+    function update() {
+      // Responsive lerp: fast while dragging, smooth when releasing
+      const lerpFactor = isDown ? 1 : 0.1;
+      progress += (targetProgress - progress) * lerpFactor;
 
-        itemRefs.current.forEach((el, index) => {
-            if (!el) return;
+      const clamped = Math.max(0, Math.min(100, progress));
+      const activeFloat = (clamped / 100) * (numItems - 1);
+      const denom = numItems > 1 ? numItems - 1 : 1;
 
-            const denominator = numItems > 1 ? numItems - 1 : 1;
-            const ratio = (index - activeFloat) / denominator; // -1 (leftmost) to 1 (rightmost)
+      for (let i = 0; i < numItems; i++) {
+        const card = cards[i];
+        if (!card) continue;
 
-            const tx = ratio * 800;
-            const ty = ratio * 200;
-            const rot = ratio * 120;
+        const ratio = (i - activeFloat) / denom;
+        const tx = (ratio * 750).toFixed(2);
+        const ty = (ratio * 180).toFixed(2);
+        const rot = (ratio * 110).toFixed(2);
 
-            const dist = Math.abs(index - activeFloat);
-            const z = numItems - dist;
+        const dist = Math.abs(i - activeFloat);
+        const z = numItems - dist;
+        const op = Math.max(0, Math.min(1, (z / numItems) * 3 - 1.8)).toFixed(2);
+        const zStr = Math.round(z * 10).toString();
 
-            const opacity = (z / numItems) * 3 - 2;
+        const c = cache[i];
 
-            const newTransform = `translate3d(${tx}%, ${ty}%, 0) rotate(${rot}deg)`;
-            const newZIndex = Math.round(z * 10).toString();
-            const newOpacity = Math.max(0, Math.min(1, opacity)).toString();
-
-            if (!cacheRef.current[index]) {
-                cacheRef.current[index] = { transform: '', zIndex: '', opacity: '' };
-            }
-
-            const cache = cacheRef.current[index];
-
-            // Only update DOM if changed (prevents thrashing)
-            if (cache.transform !== newTransform) {
-                el.style.transform = newTransform;
-                cache.transform = newTransform;
-            }
-            if (cache.zIndex !== newZIndex) {
-                el.style.zIndex = newZIndex;
-                cache.zIndex = newZIndex;
-            }
-
-            const inner = el.querySelector('.slider-item-content') as HTMLElement;
-            if (inner && cache.opacity !== newOpacity) {
-                inner.style.opacity = newOpacity;
-                cache.opacity = newOpacity;
-            }
-        });
-        // Removed rafRef.current = requestAnimationFrame(update); from here
-    }, [numItems]);
-
-    // Start loop
-    useEffect(() => {
-        let active = true;
-
-        const loop = () => {
-            if (active) {
-                update();
-                rafRef.current = requestAnimationFrame(loop);
-            }
-        };
-
-        // Initialize the loop
-        rafRef.current = requestAnimationFrame(loop);
-
-        return () => {
-            active = false;
-            if (rafRef.current) {
-                cancelAnimationFrame(rafRef.current);
-            }
-        };
-    }, [update]);
-
-    // --- Interaction Handlers ---
-    const handleWheel = useCallback((e: WheelEvent) => {
-        const wheelProgress = e.deltaY * speedWheel;
-        const current = targetProgressRef.current;
-        const next = current + wheelProgress;
-
-        if ((next < 0 && e.deltaY < 0) || (next > 100 && e.deltaY > 0)) {
-            return;
+        if (c.tx !== tx || c.ty !== ty || c.rot !== rot) {
+          card.style.transform = `translate3d(${tx}%, ${ty}%, 0) rotate(${rot}deg)`;
+          c.tx = tx; c.ty = ty; c.rot = rot;
         }
+        if (c.z !== zStr) {
+          card.style.zIndex = zStr;
+          c.z = zStr;
+        }
+        if (c.op !== op) {
+          card.style.opacity = op;
+          c.op = op;
+        }
+      }
+    }
 
-        e.preventDefault();
-        targetProgressRef.current = Math.max(0, Math.min(100, next));
-    }, [speedWheel]);
+    // ── Self-terminating RAF loop ──
+    function loop() {
+      update();
+      const diff = Math.abs(targetProgress - progress);
+      if (diff > 0.01 || isDown) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        progress = targetProgress;
+        update();
+        isAnimating = false;
+        rafId = null;
+      }
+    }
 
-    const getClientX = (e: MouseEvent | TouchEvent) => {
-        if ('touches' in e) return e.touches[0].clientX;
-        return (e as MouseEvent).clientX;
+    function startLoop() {
+      if (isAnimating) return;
+      isAnimating = true;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // ── Initial draw ──
+    update();
+
+    // ── Event helpers ──
+    function getX(e: MouseEvent | TouchEvent): number | undefined {
+      return "touches" in e ? e.touches[0]?.clientX : (e as MouseEvent).clientX;
+    }
+
+    // ── Wheel ──
+    function onWheel(e: WheelEvent) {
+      const delta = e.deltaY * speedWheel;
+      const next = targetProgress + delta;
+      if ((next <= 0 && e.deltaY < 0) || (next >= 100 && e.deltaY > 0)) return;
+      e.preventDefault();
+      targetProgress = Math.max(0, Math.min(100, next));
+      startLoop();
+    }
+
+    // ── Drag ──
+    function onDown(e: MouseEvent | TouchEvent) {
+      isDown = true;
+      const x = getX(e);
+      if (x !== undefined) startX = x;
+      // Keep loop alive during drag
+      if (!isAnimating) { isAnimating = true; rafId = requestAnimationFrame(loop); }
+    }
+
+    function onMove(e: MouseEvent | TouchEvent) {
+      if (!isDown) return;
+      const x = getX(e);
+      if (x === undefined) return;
+      const diff = (x - startX) * speedDrag;
+      targetProgress = Math.max(0, Math.min(100, targetProgress + diff));
+      startX = x;
+      // No startLoop() — already running, loop checks isDown
+    }
+
+    function onUp() {
+      if (!isDown) return;
+      isDown = false;
+      // Don't stop loop; it will self-terminate after settling
+    }
+
+    container.addEventListener("wheel", onWheel, { passive: false });
+    container.addEventListener("mousedown", onDown, { passive: true });
+    container.addEventListener("touchstart", onDown, { passive: true });
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("mouseup", onUp, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: true });
+    window.addEventListener("touchend", onUp, { passive: true });
+
+    return () => {
+      container.removeEventListener("wheel", onWheel);
+      container.removeEventListener("mousedown", onDown);
+      container.removeEventListener("touchstart", onDown);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onUp);
+      if (rafId) cancelAnimationFrame(rafId);
+      cards.forEach(c => c.remove());
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, speedWheel, speedDrag]);
 
-    const handleMouseDown = useCallback((e: MouseEvent | TouchEvent) => {
-        isDownRef.current = true;
-        const x = getClientX(e);
-        if (x !== undefined) startXRef.current = x;
-    }, []);
-
-    const handleMouseMove = useCallback((e: MouseEvent | TouchEvent) => {
-        if (!isDownRef.current) return;
-
-        const x = getClientX(e);
-        if (x === undefined) return;
-
-        const diff = (x - startXRef.current) * speedDrag;
-        const current = targetProgressRef.current;
-        const next = Math.max(0, Math.min(100, current + diff));
-
-        targetProgressRef.current = next;
-        startXRef.current = x;
-    }, [speedDrag]);
-
-    const handleMouseUp = useCallback(() => {
-        isDownRef.current = false;
-    }, []);
-
-    const handleClick = useCallback((item: SliderItemData, index: number) => {
-        const denominator = numItems > 1 ? numItems - 1 : 1;
-        targetProgressRef.current = (index / denominator) * 100;
-
-        if (onItemClick) onItemClick(item, index);
-    }, [numItems, onItemClick]);
-
-    // --- Listeners ---
-    useEffect(() => {
-        const container = containerRef.current;
-        if (!container) return;
-
-        const wheelOpts = { passive: false };
-        container.addEventListener('wheel', handleWheel, wheelOpts);
-        container.addEventListener('mousedown', handleMouseDown);
-        container.addEventListener('touchstart', handleMouseDown, { passive: true });
-
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseup', handleMouseUp);
-        window.addEventListener('touchmove', handleMouseMove, { passive: true });
-        window.addEventListener('touchend', handleMouseUp);
-
-        return () => {
-            container.removeEventListener('wheel', handleWheel);
-            container.removeEventListener('mousedown', handleMouseDown);
-            container.removeEventListener('touchstart', handleMouseDown);
-
-            window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('mouseup', handleMouseUp);
-            window.removeEventListener('touchmove', handleMouseMove);
-            window.removeEventListener('touchend', handleMouseUp);
-        };
-    }, [handleWheel, handleMouseDown, handleMouseMove, handleMouseUp]);
-
-    return (
-        <div
-            ref={containerRef}
-            className="relative w-full h-screen overflow-hidden bg-black"
-            style={containerStyle}
-        >
-            <div className="relative z-10 h-[80vh] overflow-hidden pointer-events-none scale-[0.75] w-full">
-                {items.map((item, index) => (
-                    <SliderItem
-                        key={`slider-item-${index}`}
-                        ref={(el) => { itemRefs.current[index] = el; }}
-                        item={item}
-                        index={index}
-                        onClick={() => handleClick(item, index)}
-                    />
-                ))}
-            </div>
-            {/* Static layout text */}
-            <div className="absolute inset-0 z-0 pointer-events-none">
-                <div className="absolute top-0 left-[90px] w-[10px] h-full border border-y-0 border-white/15"></div>
-                <div className="absolute bottom-0 left-[30px] text-white/40 rotate-[-90deg] transform-origin-[0%_10%] text-[9px] uppercase leading-relaxed">
-                    CodingStella
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <div
+      ref={containerRef}
+      className={`relative w-full h-[520px] sm:h-[620px] overflow-hidden bg-black/90 rounded-2xl ${className}`}
+      style={{ ...containerStyle, touchAction: "pan-y" }}
+    />
+  );
 };
 
 export default ThreeDSlider;

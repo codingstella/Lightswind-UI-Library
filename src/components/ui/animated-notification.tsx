@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Flipper, Flipped } from "react-flip-toolkit";
+import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/components/lib/utils";
-import { v4 as uuidv4 } from "uuid";
 
 export interface NotificationUser {
   avatarUrl?: string;
@@ -57,6 +56,14 @@ const defaultMessages = [
   "Backup completed 🛡️",
 ];
 
+// Lightweight native ID generator with zero external dependencies
+function generateId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+}
+
 const Avatar: React.FC<{ user: NotificationUser; showAvatar: boolean }> = ({ user, showAvatar }) => {
   if (!showAvatar) return null;
   return (
@@ -65,7 +72,7 @@ const Avatar: React.FC<{ user: NotificationUser; showAvatar: boolean }> = ({ use
       style={{ backgroundColor: user.color }}
     >
       {user.avatarUrl ? (
-        <img src={user.avatarUrl} alt={`${user.name} avatar`} className="w-full h-full object-cover" loading="lazy" />
+        <img src={user.avatarUrl} alt={`${user.name} avatar`} className="w-full h-full object-cover" loading="lazy" decoding="async" />
       ) : (
         <span className="text-xs font-bold text-white drop-shadow-sm">
           {user.initials || user.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
@@ -113,11 +120,10 @@ const Notification: React.FC<{
   return (
     <div
       className={cn(
-        "group relative transition-all duration-500 ease-out transform hover:scale-[1.02] hover:-translate-y-1",
-        "rounded-xl p-4 flex items-start gap-3 w-80 max-w-80 cursor-pointer",
+        "group relative transition-transform duration-300 ease-out hover:scale-[1.02] hover:-translate-y-0.5",
+        "rounded-xl p-4 flex items-start gap-3 w-80 max-w-80 cursor-pointer select-none",
         getVariantStyles(),
-        getPriorityStyles(),
-        notification.fadingOut && "animate-pulse"
+        getPriorityStyles()
       )}
       onClick={onClick}
     >
@@ -126,7 +132,9 @@ const Notification: React.FC<{
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold text-sm text-foreground/90 truncate">{notification.user.name}</h3>
-          {showTimestamps && notification.timestamp && <span className="text-xs text-muted-foreground/70 font-mono">{notification.timestamp}</span>}
+          {showTimestamps && notification.timestamp && (
+            <span className="text-xs text-muted-foreground/70 font-mono">{notification.timestamp}</span>
+          )}
         </div>
         <p className="text-sm text-muted-foreground/80 line-clamp-2 leading-relaxed">{notification.message}</p>
       </div>
@@ -158,7 +166,7 @@ async function fetchRandomUser(apiEndpoint?: string): Promise<NotificationUser> 
       name: `${user.name.first} ${user.name.last}`,
       color: `hsl(${Math.floor(Math.random() * 360)}, 70%, 80%)`,
     };
-  } catch (error) {
+  } catch {
     const names = ["John Doe", "Jane Smith", "Alex Johnson", "Sarah Wilson", "Mike Brown"];
     const randomName = names[Math.floor(Math.random() * names.length)];
     return {
@@ -173,10 +181,14 @@ function getRandomMessage(customMessages?: string[]) {
   return messages[Math.floor(Math.random() * messages.length)];
 }
 
-async function generateNotification(customMessages?: string[], userApiEndpoint?: string, fixedUser?: NotificationUser): Promise<NotificationItem> {
-  const user = fixedUser || await fetchRandomUser(userApiEndpoint);
+async function generateNotification(
+  customMessages?: string[],
+  userApiEndpoint?: string,
+  fixedUser?: NotificationUser
+): Promise<NotificationItem> {
+  const user = fixedUser || (await fetchRandomUser(userApiEndpoint));
   return {
-    id: uuidv4(),
+    id: generateId(),
     user,
     message: getRandomMessage(customMessages),
     timestamp: new Date().toLocaleTimeString(),
@@ -184,13 +196,13 @@ async function generateNotification(customMessages?: string[], userApiEndpoint?:
   };
 }
 
-const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
+export const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
   maxNotifications = 3,
   autoInterval = 3500,
   autoGenerate = true,
   notifications = [],
   customMessages,
-  animationDuration = 800,
+  animationDuration = 400,
   position = "center",
   width = 320,
   showAvatars = true,
@@ -209,7 +221,7 @@ const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
   const dismissTimeouts = useRef<Map<string, number>>(new Map());
   const isGenerating = useRef(false);
 
-  // Helper: Clear a per-note timeout
+  // Clear a specific note's auto-dismiss timer
   const clearNoteTimeout = useCallback((id: string) => {
     const t = dismissTimeouts.current.get(id);
     if (t) {
@@ -218,82 +230,48 @@ const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
     }
   }, []);
 
-  // Dismiss with fade + removal after animationDuration
+  // Dismiss a notification smoothly
   const dismissNotification = useCallback(
-    (id: string, isAutoRemoval = false) => {
+    (id: string) => {
+      clearNoteTimeout(id);
       setNotes((prev) => {
         const note = prev.find((n) => n.id === id);
-        if (!note || note.fadingOut) return prev;
-
-        // mark fading out
-        const updated = prev.map((n) => (n.id === id ? { ...n, fadingOut: true } : n));
-        // clear any auto timeout
-        clearNoteTimeout(id);
-
-        // remove after animation
-        window.setTimeout(() => {
-          setNotes((current) => {
-            const remaining = current.filter((n) => n.id !== id);
-            // only call onNotificationDismiss if the note actually existed before removal
-            if (note && onNotificationDismiss) {
-              // isAutoRemoval true indicates it was auto-dismissed; user can still be notified if needed
-              onNotificationDismiss(note);
-            }
-            return remaining;
-          });
-        }, animationDuration);
-
-        return updated;
+        if (note && onNotificationDismiss) {
+          onNotificationDismiss(note);
+        }
+        return prev.filter((n) => n.id !== id);
       });
     },
-    [animationDuration, clearNoteTimeout, onNotificationDismiss]
+    [clearNoteTimeout, onNotificationDismiss]
   );
 
-  // Add a new note (from generator). Ensures we don't create concurrency issues.
+  // Add a newly generated note
   const addGeneratedNote = useCallback(async () => {
-    if (!autoGenerate) return;
-    if (isGenerating.current) return;
+    if (!autoGenerate || isGenerating.current) return;
     isGenerating.current = true;
     try {
       const newNote = await generateNotification(customMessages, userApiEndpoint, fixedUser);
 
       setNotes((prev) => {
-        // prune: if there are >= maxNotifications non-fading notes, dismiss the oldest non-fading
-        const nonFading = prev.filter((n) => !n.fadingOut);
-        if (nonFading.length >= maxNotifications) {
-          const oldest = nonFading[0];
-          // gracefully mark it for fading and schedule removal using existing dismissNotification
-          // call dismissNotification (which will clear its timeout and run onNotificationDismiss)
-          // but to avoid calling setNotes nested while in this setNotes, we will mark it locally:
-          const locallyUpdated = prev.map((n) => (n.id === oldest.id ? { ...n, fadingOut: true } : n));
-          // schedule actual removal outside this setNotes by using setTimeout
-          window.setTimeout(() => {
-            setNotes((current) => current.filter((n) => n.id !== oldest.id));
-            clearNoteTimeout(oldest.id);
-            onNotificationDismiss?.(oldest);
-          }, animationDuration);
-          // Also clear any auto timeout for that oldest note
-          const t = dismissTimeouts.current.get(oldest.id);
-          if (t) {
-            window.clearTimeout(t);
-            dismissTimeouts.current.delete(oldest.id);
+        let updated = [...prev];
+        // Prune: if at or exceeding maxNotifications, dismiss oldest
+        if (updated.length >= maxNotifications) {
+          const removed = updated.shift();
+          if (removed) {
+            clearNoteTimeout(removed.id);
+            onNotificationDismiss?.(removed);
           }
-          // then append the new note
-          const appended = [...locallyUpdated, newNote];
-          // schedule auto-dismiss for newNote
-          if (autoDismissTimeout > 0) {
-            const timeoutId = window.setTimeout(() => dismissNotification(newNote.id, true), autoDismissTimeout);
-            dismissTimeouts.current.set(newNote.id, timeoutId);
-          }
-          return appended;
-        } else {
-          const appended = [...prev, newNote];
-          if (autoDismissTimeout > 0) {
-            const timeoutId = window.setTimeout(() => dismissNotification(newNote.id, true), autoDismissTimeout);
-            dismissTimeouts.current.set(newNote.id, timeoutId);
-          }
-          return appended;
         }
+        updated.push(newNote);
+
+        // Schedule auto-dismiss for new note if timeout > 0
+        if (autoDismissTimeout > 0) {
+          const timeoutId = window.setTimeout(() => {
+            dismissNotification(newNote.id);
+          }, autoDismissTimeout);
+          dismissTimeouts.current.set(newNote.id, timeoutId);
+        }
+        return updated;
       });
     } finally {
       isGenerating.current = false;
@@ -302,26 +280,22 @@ const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
     autoGenerate,
     customMessages,
     userApiEndpoint,
-    maxNotifications,
-    animationDuration,
-    autoDismissTimeout,
-    dismissNotification,
-    onNotificationDismiss,
-    clearNoteTimeout,
     fixedUser,
+    maxNotifications,
+    autoDismissTimeout,
+    clearNoteTimeout,
+    onNotificationDismiss,
+    dismissNotification,
   ]);
 
-  // Start/stop the interval generator
+  // Start interval generator
   useEffect(() => {
-    // If autoGenerate enabled, start interval. We'll call addGeneratedNote every autoInterval.
     if (autoGenerate) {
-      // start with a small delay so UI can mount
       intervalRef.current = window.setInterval(() => {
         void addGeneratedNote();
       }, autoInterval);
 
-      // do a first immediate call after small delay (not instant) so initial experience is consistent
-      const first = window.setTimeout(() => void addGeneratedNote(), 900);
+      const first = window.setTimeout(() => void addGeneratedNote(), 800);
 
       return () => {
         if (intervalRef.current) {
@@ -331,34 +305,30 @@ const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
         window.clearTimeout(first);
       };
     } else {
-      // autoGenerate disabled -> ensure no interval running
       if (intervalRef.current) {
         window.clearInterval(intervalRef.current);
         intervalRef.current = null;
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoGenerate, autoInterval, addGeneratedNote]);
 
-  // Sync external notifications prop if the parent supplies them
+  // Sync external notifications prop
   useEffect(() => {
     if (notifications && notifications.length > 0) {
-      // clear existing timers
       dismissTimeouts.current.forEach((t) => window.clearTimeout(t));
       dismissTimeouts.current.clear();
       setNotes(notifications);
-      // set up auto dismiss for those if needed
+
       if (autoDismissTimeout > 0) {
         notifications.forEach((n) => {
-          const id = window.setTimeout(() => dismissNotification(n.id, true), autoDismissTimeout);
+          const id = window.setTimeout(() => dismissNotification(n.id), autoDismissTimeout);
           dismissTimeouts.current.set(n.id, id);
         });
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notifications]);
+  }, [notifications, autoDismissTimeout, dismissNotification]);
 
-  // cleanup all timers on unmount
+  // Cleanup all timers on unmount
   useEffect(() => {
     return () => {
       if (intervalRef.current) window.clearInterval(intervalRef.current);
@@ -366,24 +336,6 @@ const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
       dismissTimeouts.current.clear();
     };
   }, []);
-
-  // Manual dismiss wrapper so the caller's onNotificationDismiss isn't called twice
-  const handleManualDismiss = useCallback(
-    (note: NotificationItem) => {
-      // clear timeout and fade out
-      clearNoteTimeout(note.id);
-      // mark fading and remove after animationDuration
-      setNotes((prev) => prev.map((n) => (n.id === note.id ? { ...n, fadingOut: true } : n)));
-      window.setTimeout(() => {
-        setNotes((current) => {
-          const filtered = current.filter((n) => n.id !== note.id);
-          onNotificationDismiss?.(note);
-          return filtered;
-        });
-      }, animationDuration);
-    },
-    [animationDuration, clearNoteTimeout, onNotificationDismiss]
-  );
 
   const getPositionStyles = () => {
     switch (position) {
@@ -400,73 +352,40 @@ const AnimatedNotification: React.FC<AnimatedNotificationProps> = ({
     }
   };
 
+  const animDurationSec = animationDuration / 1000;
+
   return (
-    <>
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-          @keyframes notification-enter {
-            from {
-              opacity: 0;
-              transform: translateY(20px) scale(0.95);
-              filter: blur(4px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0) scale(1);
-              filter: blur(0px);
-            }
-          }
-
-          @keyframes notification-exit {
-            from {
-              opacity: 1;
-              transform: translateY(0) scale(1);
-              filter: blur(0px);
-            }
-            to {
-              opacity: 0;
-              transform: translateY(-20px) scale(0.95);
-              filter: blur(4px);
-            }
-          }
-
-          .notification-enter {
-            animation: notification-enter var(--animation-duration) cubic-bezier(0.4, 0, 0.2, 1) forwards;
-          }
-
-          .notification-exit {
-            animation: notification-exit var(--animation-duration) cubic-bezier(0.4, 0, 0.2, 1) forwards;
-          }
-        `,
-        }}
-      />
-
-      <div className={cn(getPositionStyles(), className)}>
-        <Flipper flipKey={notes.map((n) => n.id).join("")}>
-          <div className="flex flex-col gap-4 items-center" style={{ width }}>
-            {notes.map((note) => (
-              <Flipped key={note.id} flipId={note.id}>
-                <div
-                  className={cn("notification-item", note.fadingOut ? "notification-exit" : "notification-enter")}
-                  style={{ ["--animation-duration" as any]: `${animationDuration}ms` } as React.CSSProperties}
-                >
-                  <Notification
-                    notification={note}
-                    showAvatars={showAvatars}
-                    showTimestamps={showTimestamps}
-                    variant={variant}
-                    allowDismiss={allowDismiss}
-                    onClick={() => onNotificationClick?.(note)}
-                    onDismiss={() => handleManualDismiss(note)}
-                  />
-                </div>
-              </Flipped>
-            ))}
-          </div>
-        </Flipper>
+    <div className={cn(getPositionStyles(), className)}>
+      <div className="flex flex-col gap-3 items-center" style={{ width }}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {notes.map((note) => (
+            <motion.div
+              key={note.id}
+              layout
+              initial={{ opacity: 0, y: 20, scale: 0.94, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -20, scale: 0.94, filter: "blur(4px)" }}
+              transition={{
+                duration: animDurationSec,
+                ease: [0.22, 1, 0.36, 1],
+                layout: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+              }}
+              className="w-full flex justify-center will-change-transform"
+            >
+              <Notification
+                notification={note}
+                showAvatars={showAvatars}
+                showTimestamps={showTimestamps}
+                variant={variant}
+                allowDismiss={allowDismiss}
+                onClick={() => onNotificationClick?.(note)}
+                onDismiss={() => dismissNotification(note.id)}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
-    </>
+    </div>
   );
 };
 

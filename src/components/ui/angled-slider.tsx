@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect, useState } from "react";
-import { motion, useAnimation, useMotionValue, animate, Variants } from "framer-motion";
+import { motion, useMotionValue, animate, Variants } from "framer-motion";
 import { cn } from "@/components/lib/utils";
 import Image from "next/image";
 

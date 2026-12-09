@@ -103,7 +103,7 @@ function GradientBackground({
 
     const gl = canvas.getContext("webgl");
     if (!gl) {
-      console.error("WebGL not supported");
+      console.warn("WebGL not supported");
       return;
     }
 
@@ -154,11 +154,16 @@ function GradientBackground({
 
     let startTime = Date.now();
 
+    // One loop per mount: it stops when the effect is cleaned up, pauses while off screen and in
+    // hidden tabs, and only resizes the canvas when its size actually changes (resizing every frame
+    // reallocated the drawing buffer each time).
+    let raf = 0, alive = true, onScreen = true;
     const render = () => {
+      raf = 0;
+      if (!alive || !onScreen || document.hidden) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      canvas.width = width;
-      canvas.height = height;
+      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
       gl.viewport(0, 0, width, height);
 
       const currentTime = (Date.now() - startTime) / 1000;
@@ -166,10 +171,17 @@ function GradientBackground({
       gl.uniform1f(iTimeLocation, currentTime);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      requestAnimationFrame(render);
+      raf = requestAnimationFrame(render);
     };
 
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !raf) raf = requestAnimationFrame(render); });
+    io.observe(canvas);
+    const onVis = () => { if (!document.hidden && onScreen && !raf) raf = requestAnimationFrame(render); };
+    document.addEventListener("visibilitychange", onVis);
+    const stop = () => { alive = false; cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener("visibilitychange", onVis); };
+
     render();
+    return stop;
   }, []);
 
   const finalBlurClass = blurClassMap[backdropBlurAmount as BlurSize] || blurClassMap["sm"];

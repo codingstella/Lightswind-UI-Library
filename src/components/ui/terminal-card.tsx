@@ -4,12 +4,6 @@ import React, { useEffect, useState } from "react";
 import { Copy, Terminal, Check } from "lucide-react";
 import { cn } from "@/components/lib/utils";
 import { motion } from "framer-motion";
-import dynamic from "next/dynamic";
-const SyntaxHighlighter = dynamic(
-  () => import("react-syntax-highlighter").then((mod) => mod.Prism),
-  { ssr: false }
-) as React.ComponentType<any>;
-import { oneDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
 
 type TerminalCardProps = {
   command: string;
@@ -17,7 +11,7 @@ type TerminalCardProps = {
   className?: string;
 };
 
-const TerminalCard: React.FC<TerminalCardProps> = ({ command, language = "tsx", className }) => {
+const TerminalCard: React.FC<TerminalCardProps> = ({ command, className }) => {
   const [copied, setCopied] = useState(false);
   const [displayedText, setDisplayedText] = useState("");
   const [index, setIndex] = useState(0);
@@ -54,42 +48,40 @@ const TerminalCard: React.FC<TerminalCardProps> = ({ command, language = "tsx", 
   return (
     <div
       className={cn(
-        "border rounded-lg backdrop-blur-md min-w-[300px] max-w-full",
-        "bg-white/70 border-gray-300 text-black",
-        "dark:bg-white/10 dark:border-gray-400/30 dark:text-white",
+        "border rounded-xl backdrop-blur-md min-w-[300px] max-w-full overflow-hidden shadow-sm",
+        "bg-zinc-50 border-zinc-200 text-zinc-900",
+        "dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-100",
         className
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 bg-gray-100 dark:bg-[#202425] rounded-t-lg text-sm font-semibold text-gray-700 dark:text-gray-400">
+      <div className="flex items-center justify-between px-3.5 py-2.5 bg-zinc-100/70 dark:bg-zinc-900/70 border-b border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
         <div className="flex items-center gap-2">
-          <Terminal className="w-4 h-4 text-primarylw" />
-          Terminal
+          <Terminal className="w-3.5 h-3.5 text-primarylw" />
+          <span>Terminal</span>
         </div>
         <button
-          className="p-1 border rounded transition hover:border-gray-600 dark:hover:border-white text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white"
+          className="p-1 rounded-md transition hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
           onClick={handleCopy}
           aria-label="Copy to clipboard"
         >
-          {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
         </button>
       </div>
 
-      {/* Content with Syntax Highlighting */}
-      <div className="rounded-b-lg text-sm font-mono p-3 bg-black text-white dark:bg-black max-h-[300px] overflow-auto">
+      {/* Content */}
+      <div className="text-xs font-mono p-3.5 bg-zinc-900 text-zinc-100 dark:bg-zinc-950 max-h-[300px] overflow-auto select-text">
         {isComplete ? (
-          <SyntaxHighlighter
-            language={language}
-            style={oneDark}
-            customStyle={{ background: "transparent", margin: 0, padding: 0 }}
-          >
+          <pre className="whitespace-pre-wrap m-0 p-0 font-mono text-xs">
+            <span className="text-emerald-400 mr-2">$</span>
             {command}
-          </SyntaxHighlighter>
+          </pre>
         ) : (
-          <motion.pre className="whitespace-pre-wrap">
+          <motion.pre className="whitespace-pre-wrap m-0 p-0 font-mono text-xs">
+            <span className="text-emerald-400 mr-2">$</span>
             {displayedText}
             <motion.span
-              className="inline-block w-1 bg-white ml-1"
+              className="inline-block w-1.5 h-3.5 bg-emerald-400 ml-1 align-middle"
               animate={{ opacity: [0, 1] }}
               transition={{ duration: 0.6, repeat: Infinity }}
             />

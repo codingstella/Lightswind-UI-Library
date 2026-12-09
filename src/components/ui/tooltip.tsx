@@ -30,7 +30,7 @@ const TooltipContext = React.createContext<TooltipContextType | undefined>(undef
 // --- Tooltip Props ---
 interface TooltipProps {
   children: React.ReactNode;
-  content: React.ReactNode;
+  content?: React.ReactNode;
   defaultOpen?: boolean;
   open?: boolean; // Controlled open state
   onOpenChange?: (open: boolean) => void;
@@ -220,6 +220,8 @@ const TooltipTrigger = React.forwardRef<HTMLElement, TooltipTriggerProps>(
 );
 TooltipTrigger.displayName = "TooltipTrigger";
 
+const useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
 // --- TooltipContentDisplay Component ---
 // This component renders the actual tooltip content and handles its positioning.
 const TooltipContentDisplay = () => {
@@ -230,6 +232,9 @@ const TooltipContentDisplay = () => {
 
   const { open, content, config, triggerRef } = context;
   const [position, setPosition] = React.useState({ x: 0, y: 0 });
+  // Hidden until it has been measured and placed: it used to paint at 0,0 first and then glide to
+  // the trigger (its classes transitioned top/left), so it flew in from the top-left corner.
+  const [placed, setPlaced] = React.useState(false);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = React.useState(false);
 
@@ -328,7 +333,14 @@ const TooltipContentDisplay = () => {
       y = window.innerHeight - contentRect.height - padding;
 
     setPosition({ x, y });
+    setPlaced(true);
   }, [config, triggerRef]);
+
+  // Place it before the first paint of each opening.
+  useIsoLayoutEffect(() => {
+    if (open) updatePosition();
+    else setPlaced(false);
+  }, [open, updatePosition]);
 
   React.useEffect(() => {
     if (open) {
@@ -422,42 +434,45 @@ const TooltipContentDisplay = () => {
     }
   }, [config]);
 
-  if (!open || !mounted) return null;
+  if (!mounted) return null;
 
   return ReactDOM.createPortal(
     <AnimatePresence>
-      <motion.div
-        ref={contentRef}
-        onMouseEnter={context.handleMouseEnter}
-        onMouseLeave={context.handleMouseLeave}
-        style={{
-          position: "fixed",
-          top: position.y,
-          left: position.x,
-          maxWidth: config.maxWidth,
-          zIndex: 9999,
-        }}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-        variants={getAnimationVariants()}
-        className={cn(
-          "rounded-md px-3 py-1.5 text-xs font-medium border border-transparent",
-          "transition-all duration-300",
-          "[.lw-3d_&]:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),0_2px_4px_0_rgba(0,0,0,0.06),0_4px_12px_0_rgba(0,0,0,0.08)]",
-          "dark:[.lw-3d_&]:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_2px_4px_0_rgba(0,0,0,0.2),0_4px_12px_0_rgba(0,0,0,0.3)]",
-          "[.lw-3d_&]:border-black/10 dark:[.lw-3d_&]:border-white/10",
-          getVariantClasses()
-        )}
-      >
-        {!config.hideArrow && (
-          <div
-            className={cn("absolute w-2 h-2", getVariantClasses(), "border-0")}
-            style={getArrowStyle()}
-          />
-        )}
-        {content}
-      </motion.div>
+      {open && (
+        <motion.div
+          ref={contentRef}
+          onMouseEnter={context.handleMouseEnter}
+          onMouseLeave={context.handleMouseLeave}
+          style={{
+            position: "fixed",
+            top: position.y,
+            left: position.x,
+            maxWidth: config.maxWidth,
+            zIndex: 9999,
+            visibility: placed ? "visible" : "hidden",
+          }}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          variants={getAnimationVariants()}
+          className={cn(
+            "rounded-md px-3 py-1.5 text-xs font-medium border border-transparent",
+            "transition-[background-color,border-color,color] duration-200",
+            "[.lw-3d_&]:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),0_2px_4px_0_rgba(0,0,0,0.06),0_4px_12px_0_rgba(0,0,0,0.08)]",
+            "dark:[.lw-3d_&]:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_2px_4px_0_rgba(0,0,0,0.2),0_4px_12px_0_rgba(0,0,0,0.3)]",
+            "[.lw-3d_&]:border-black/10 dark:[.lw-3d_&]:border-white/10",
+            getVariantClasses()
+          )}
+        >
+          {!config.hideArrow && (
+            <div
+              className={cn("absolute w-2 h-2", getVariantClasses(), "border-0")}
+              style={getArrowStyle()}
+            />
+          )}
+          {content}
+        </motion.div>
+      )}
     </AnimatePresence>,
     document.body
   );

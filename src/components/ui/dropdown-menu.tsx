@@ -125,6 +125,8 @@ const DropdownMenuTrigger = React.forwardRef<
     const child = React.Children.only(children) as React.ReactElement<any>;
     return React.cloneElement(child, {
       ...child.props,
+      "data-state": context.open ? "open" : "closed",
+      "aria-expanded": context.open,
       ref: (node: HTMLElement | null) => {
         triggerRef.current = node;
         if (typeof ref === "function") ref(node as HTMLButtonElement);
@@ -175,7 +177,7 @@ const DropdownMenuTrigger = React.forwardRef<
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
 const dropdownMenuContentVariants = cva(
-  "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md",
+  "z-50 min-w-[8rem] overflow-hidden rounded-[16px] p-1.5 border border-black/10 bg-white/85 text-zinc-900 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_#fff,0_24px_60px_-20px_rgba(15,18,25,0.35)] dark:border-white/15 dark:bg-zinc-900/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_30px_70px_-20px_rgba(0,0,0,0.8)]",
   {
     variants: {
       variant: {
@@ -235,8 +237,23 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
           setOpen(false);
         }
       };
+      // Escape closes and returns focus to the trigger.
+      const handleKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape") { setOpen(false); triggerRef.current?.focus(); }
+      };
+      // Scrolling the page closes the menu (like native menus); scrolling inside the menu does not.
+      const handleScroll = (e: Event) => {
+        if (menuRef.current && e.target instanceof Node && menuRef.current.contains(e.target)) return;
+        setOpen(false);
+      };
       document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleKey);
+      window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+        document.removeEventListener("keydown", handleKey);
+        window.removeEventListener("scroll", handleScroll, { capture: true } as EventListenerOptions);
+      };
     }, [open, setOpen, triggerRef]);
 
     // Position updates
@@ -246,17 +263,10 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
       const updatePosition = () => {
         if (!triggerRef.current) return;
         const triggerRect = triggerRef.current.getBoundingClientRect();
-        let menuRect = menuRef.current?.getBoundingClientRect();
-
-        if (!menuRect) {
-          // Temporary render to get size if not yet rendered
-          // This part in a Portal scenario is tricky because ref might be null initially.
-          // We'll rely on a second pass or basic estimation if ref is null, 
-          // but Framer Motion should attach ref quickly.
-          // For simplicity in this fix, if no menuRect, we assume a default width/height or wait for next tick.
-          if (!menuRef.current) return;
-          menuRect = menuRef.current.getBoundingClientRect();
-        }
+        
+        // Use offsetWidth / offsetHeight to get unscaled layout dimensions
+        const menuWidth = menuRef.current ? menuRef.current.offsetWidth : 0;
+        const menuHeight = menuRef.current ? menuRef.current.offsetHeight : 0;
 
         let top = 0;
         let left = 0;
@@ -265,31 +275,31 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
         if (side === "bottom") {
           top = triggerRect.bottom + sideOffset;
         } else if (side === "top") {
-          top = triggerRect.top - (menuRect?.height || 0) - sideOffset;
+          top = triggerRect.top - menuHeight - sideOffset;
         } else if (side === "left" || side === "right") {
-          top = triggerRect.top + triggerRect.height / 2 - (menuRect?.height || 0) / 2;
+          top = triggerRect.top + triggerRect.height / 2 - menuHeight / 2;
         }
 
         if (side === "right") {
           left = triggerRect.right + sideOffset;
         } else if (side === "left") {
-          left = triggerRect.left - (menuRect?.width || 0) - sideOffset;
+          left = triggerRect.left - menuWidth - sideOffset;
         } else {
           if (align === "start") left = triggerRect.left + alignOffset;
-          else if (align === "center") left = triggerRect.left + triggerRect.width / 2 - (menuRect?.width || 0) / 2 + alignOffset;
-          else if (align === "end") left = triggerRect.right - (menuRect?.width || 0) - alignOffset;
+          else if (align === "center") left = triggerRect.left + triggerRect.width / 2 - menuWidth / 2 + alignOffset;
+          else if (align === "end") left = triggerRect.right - menuWidth - alignOffset;
         }
 
         // Viewport collision detection
         const windowWidth = window.innerWidth;
         const windowHeight = window.innerHeight;
 
-        if (left + (menuRect?.width || 0) > windowWidth) left = windowWidth - (menuRect?.width || 0) - 8;
+        if (left + menuWidth > windowWidth) left = windowWidth - menuWidth - 8;
         if (left < 8) left = 8;
 
-        if (top + (menuRect?.height || 0) > windowHeight) {
-          if (side === "bottom" && triggerRect.top > (menuRect?.height || 0) + sideOffset) {
-            top = triggerRect.top - (menuRect?.height || 0) - sideOffset;
+        if (top + menuHeight > windowHeight) {
+          if (side === "bottom" && triggerRect.top > menuHeight + sideOffset) {
+            top = triggerRect.top - menuHeight - sideOffset;
           } else {
             const maxHeight = windowHeight - top - 8;
             if (menuRef.current) menuRef.current.style.maxHeight = `${maxHeight}px`;
@@ -308,6 +318,14 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
       window.addEventListener("scroll", updatePosition, true);
       window.addEventListener("resize", updatePosition);
 
+      // Set up ResizeObserver to recalculate if the size of the menu changes during mount/styling/render
+      const resizeObserver = new ResizeObserver(() => {
+        updatePosition();
+      });
+      if (menuRef.current) {
+        resizeObserver.observe(menuRef.current);
+      }
+
       // Also update after a short delay to ensure Framer Motion has rendered the initial frame
       const timeout = setTimeout(() => {
         updatePosition();
@@ -319,6 +337,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
         window.removeEventListener("resize", updatePosition);
         cancelAnimationFrame(raf);
         clearTimeout(timeout);
+        resizeObserver.disconnect();
       };
     }, [open, align, alignOffset, side, sideOffset, triggerRef, children, variant, className, mounted]);
 
@@ -378,7 +397,7 @@ DropdownMenuContent.displayName = "DropdownMenuContent";
 
 const DropdownMenuLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("px-2 py-1.5 text-sm font-semibold", className)} {...props} />
+    <div ref={ref} className={cn("px-2.5 pb-1 pt-2 text-[11.5px] font-medium text-zinc-500", className)} {...props} />
   )
 );
 DropdownMenuLabel.displayName = "DropdownMenuLabel";
@@ -408,7 +427,7 @@ const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>
       <div
         ref={ref}
         className={cn(
-          "relative flex gap-1 cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground hover:bg-accent hover:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+          "relative flex gap-2 cursor-default select-none items-center rounded-[10px] px-2.5 py-2 text-[13px] outline-none transition-colors hover:bg-black/[0.05] focus:bg-black/[0.05] dark:hover:bg-white/[0.08] dark:focus:bg-white/[0.08] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:h-4 [&_svg]:w-4 [&_svg]:opacity-70",
           inset && "pl-8",
           className
         )}
@@ -423,7 +442,7 @@ DropdownMenuItem.displayName = "DropdownMenuItem";
 
 const DropdownMenuSeparator = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("-mx-1 my-1 h-px bg-muted", className)} {...props} />
+    <div ref={ref} className={cn("mx-1.5 my-1 h-px bg-black/[0.06] dark:bg-white/[0.08]", className)} {...props} />
   )
 );
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";

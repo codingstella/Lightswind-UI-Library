@@ -16,12 +16,6 @@ export interface TeamMember {
 export interface TeamCarouselProps {
   /** Array of team members */
   members: TeamMember[];
-  /** Title displayed above the carousel */
-  title?: string;
-  /** Title font size */
-  titleSize?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-  /** Title color */
-  titleColor?: string;
   /** Background color or gradient. Overrides the default 'bg-background' class. */
   background?: string;
   /** Card width in pixels */
@@ -56,8 +50,6 @@ export interface TeamCarouselProps {
   className?: string;
   /** Custom className for cards */
   cardClassName?: string;
-  /** Custom className for title */
-  titleClassName?: string;
   /** Member info position */
   infoPosition?: 'bottom' | 'overlay' | 'none';
   /** Info text color */
@@ -74,9 +66,6 @@ export interface TeamCarouselProps {
 
 export const TeamCarousel: React.FC<TeamCarouselProps> = ({
   members,
-  title = "OUR TEAM",
-  titleSize = "2xl",
-  titleColor = "rgba(0, 76, 255, 1)",
   background,
   cardWidth = 280,
   cardHeight = 380,
@@ -94,9 +83,8 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
   grayscaleEffect = true,
   className,
   cardClassName,
-  titleClassName,
   infoPosition = "bottom",
-  infoTextColor = "rgb(8, 42, 123)",
+  infoTextColor,
   infoBackground = "transparent",
   onMemberChange,
   onCardClick,
@@ -154,7 +142,7 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
         return {
           zIndex: 10,
           opacity: 1,
-          scale: 1.1,
+          scale: 1.08,
           x: 0,
           filter: 'grayscale(0%)',
           pointerEvents: 'auto',
@@ -165,7 +153,7 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
           zIndex: 5,
           opacity: sideCardOpacity,
           scale: sideCardScale,
-          x: cardWidth * 0.7,
+          x: cardWidth * 0.75,
           filter: grayscaleEffect ? 'grayscale(100%)' : 'grayscale(0%)',
           pointerEvents: 'auto',
           transition,
@@ -174,8 +162,8 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
         return {
           zIndex: 1,
           opacity: sideCardOpacity * 0.7,
-          scale: sideCardScale * 0.9,
-          x: cardWidth * 1.4,
+          scale: sideCardScale * 0.88,
+          x: cardWidth * 1.5,
           filter: grayscaleEffect ? 'grayscale(100%)' : 'grayscale(0%)',
           pointerEvents: 'auto',
           transition,
@@ -185,7 +173,7 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
           zIndex: 5,
           opacity: sideCardOpacity,
           scale: sideCardScale,
-          x: -cardWidth * 0.7,
+          x: -cardWidth * 0.75,
           filter: grayscaleEffect ? 'grayscale(100%)' : 'grayscale(0%)',
           pointerEvents: 'auto',
           transition,
@@ -194,8 +182,8 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
         return {
           zIndex: 1,
           opacity: sideCardOpacity * 0.7,
-          scale: sideCardScale * 0.9,
-          x: -cardWidth * 1.4,
+          scale: sideCardScale * 0.88,
+          x: -cardWidth * 1.5,
           filter: grayscaleEffect ? 'grayscale(100%)' : 'grayscale(0%)',
           pointerEvents: 'auto',
           transition,
@@ -205,7 +193,7 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
           zIndex: 0,
           opacity: 0,
           scale: 0.8,
-          x: direction > 0 ? cardWidth * (visibleCards + 1) : -cardWidth * (visibleCards + 1),
+          x: direction > 0 ? cardWidth * (visibleCards + 1.2) : -cardWidth * (visibleCards + 1.2),
           pointerEvents: 'none',
           filter: grayscaleEffect ? 'grayscale(100%)' : 'grayscale(0%)',
           transition,
@@ -292,48 +280,23 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
     }
   };
 
-  const titleSizeClasses = {
-    sm: 'text-4xl',
-    md: 'text-5xl',
-    lg: 'text-6xl',
-    xl: 'text-7xl',
-    '2xl': 'text-8xl',
-  };
-
   return (
     <div
       id="team-carousel-container"
-      className={cn(`min-h-screen flex flex-col items-center justify-center overflow-hidden relative 
-        transparent`, className)}
+      className={cn(
+        "w-full py-4 md:py-8 flex flex-col items-center justify-center relative",
+        className
+      )}
       style={{ background: background }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Title */}
-      {title && (
-        <h2
-          className={cn(
-            "font-black uppercase tracking-tight absolute top-12 left-1/2 transform -translate-x-1/2 pointer-events-none whitespace-nowrap",
-            titleSizeClasses[titleSize],
-            titleClassName
-          )}
-          style={{
-            color: 'transparent',
-            background: `linear-gradient(to bottom, ${titleColor}75 40%, transparent 76%)`,
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-          }}
-        >
-          {title}
-        </h2>
-      )}
-
       {/* Carousel Container */}
       <div
-        className="w-full max-w-6xl relative mt-20"
+        className="w-full relative z-10 mx-auto flex items-center justify-center overflow-visible"
         style={{
-          height: cardHeight + 100,
+          height: cardHeight + 40,
           perspective: '1000px',
         }}
       >
@@ -342,15 +305,17 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
           <>
             <motion.button
               onClick={() => paginate(-1)}
-              className="absolute left-5 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-10 h-10 rounded-full flex items-center justify-center z-20 transition-all duration-300 hover:scale-110"
+              className="absolute left-2 md:left-6 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-10 h-10 rounded-full flex items-center justify-center z-20 transition-all duration-300 hover:scale-110 shadow-lg"
               whileTap={{ scale: 0.9 }}
+              aria-label="Previous Team Member"
             >
               <ChevronLeft className="w-6 h-6" />
             </motion.button>
             <motion.button
               onClick={() => paginate(1)}
-              className="absolute right-5 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-10 h-10 rounded-full flex items-center justify-center z-20 transition-all duration-300 hover:scale-110"
+              className="absolute right-2 md:right-6 top-1/2 transform -translate-y-1/2 bg-black/60 hover:bg-black/80 text-white w-10 h-10 rounded-full flex items-center justify-center z-20 transition-all duration-300 hover:scale-110 shadow-lg"
               whileTap={{ scale: 0.9 }}
+              aria-label="Next Team Member"
             >
               <ChevronRight className="w-6 h-6" />
             </motion.button>
@@ -402,6 +367,8 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
                     src={member.image}
                     alt={member.name}
                     className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                   />
 
                   {/* Overlay Info */}
@@ -428,30 +395,30 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
       {infoPosition === 'bottom' && members[currentIndex] && (
         <motion.div
           key={members[currentIndex].id + "-info"}
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
+          exit={{ opacity: 0, y: -15 }}
           transition={{ duration: 0.3 }}
-          className="text-center mt-10"
+          className="text-center mt-6 z-10 text-foreground"
         >
           <h2
-            className="text-4xl font-bold mb-3 relative inline-block"
-            style={{ color: infoTextColor }}
+            className="text-3xl md:text-4xl font-bold mb-2 relative inline-block text-foreground"
+            style={infoTextColor ? { color: infoTextColor } : undefined}
           >
             {members[currentIndex].name}
             <span
-              className="absolute top-full left-0 w-full h-0.5 mt-2"
-              style={{ background: infoTextColor }}
+              className="absolute top-full left-0 w-full h-0.5 mt-1.5 bg-primary"
+              style={infoTextColor ? { background: infoTextColor } : undefined}
             />
           </h2>
           <p
-            className="text-xl font-medium opacity-80 uppercase tracking-wider"
-            style={{ color: infoTextColor }}
+            className="text-lg md:text-xl font-medium opacity-90 uppercase tracking-wider mt-2 text-primary"
+            style={infoTextColor ? { color: infoTextColor } : undefined}
           >
             {members[currentIndex].role}
           </p>
           {members[currentIndex].bio && (
-            <p className="text-base mt-4 max-w-lg mx-auto opacity-70">
+            <p className="text-sm md:text-base mt-2 max-w-lg mx-auto opacity-75 px-4 text-muted-foreground">
               {members[currentIndex].bio}
             </p>
           )}
@@ -460,7 +427,7 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
 
       {/* Dots Indicator */}
       {showDots && (
-        <div className="flex justify-center gap-3 mt-15 ">
+        <div className="flex justify-center gap-2.5 mt-6 z-10">
           {members.map((_, index) => (
             <motion.button
               key={index}
@@ -475,15 +442,16 @@ export const TeamCarousel: React.FC<TeamCarouselProps> = ({
               className={cn(
                 "w-3 h-3 rounded-full transition-all duration-300",
                 index === currentIndex
-                  ? "scale-125"
-                  : "hover:scale-110"
+                  ? "scale-125 bg-primary"
+                  : "hover:scale-110 bg-muted-foreground/40"
               )}
-              style={{
+              style={infoTextColor ? {
                 background: index === currentIndex
                   ? infoTextColor
                   : `${infoTextColor}40`,
-              }}
+              } : undefined}
               whileTap={{ scale: 0.9 }}
+              aria-label={`Go to slide ${index + 1}`}
             />
           ))}
         </div>

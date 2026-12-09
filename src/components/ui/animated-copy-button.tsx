@@ -61,7 +61,7 @@ export function AnimatedCopyButton({
       )}
       aria-label="Copy to clipboard"
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence initial={false}>
         {isCopied ? (
           <motion.div
             key="check"

@@ -1,15 +1,6 @@
 import { FC, Suspense, useRef, useLayoutEffect, useEffect } from "react";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import {
-  OrbitControls,
-  useGLTF,
-  useFBX,
-  useProgress,
-  Html,
-  Environment,
-  ContactShadows,
-  Center,
-} from "@react-three/drei";
+import { OrbitControls, useGLTF, useFBX, Environment, ContactShadows, Center } from "@react-three/drei";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import * as THREE from "three";
 
@@ -56,12 +47,7 @@ const deg2rad = (d: number) => (d * Math.PI) / 180;
 // ---
 
 const Loader: FC = () => {
-  const { progress } = useProgress();
-  return (
-    <Html center>
-      <div className="text-gray-400 text-lg">{`${Math.round(progress)} %`}</div>
-    </Html>
-  );
+  return null;
 };
 
 // Component for handling GLTF/GLB models
@@ -81,7 +67,7 @@ const GltfContent: FC<{ url: string; onLoaded: () => void }> = ({
       onLoaded();
     }
   }, [scene, onLoaded]);
-  return <primitive object={scene.clone()} />;
+  return <primitive object={scene} />;
 };
 
 // Component for handling FBX models
@@ -101,7 +87,7 @@ const FbxContent: FC<{ url: string; onLoaded: () => void }> = ({
       onLoaded();
     }
   }, [fbx, onLoaded]);
-  return <primitive object={fbx.clone()} />;
+  return <primitive object={fbx} />;
 };
 
 // Component for handling OBJ models
@@ -121,7 +107,7 @@ const ObjContent: FC<{ url: string; onLoaded: () => void }> = ({
       onLoaded();
     }
   }, [obj, onLoaded]);
-  return <primitive object={obj.clone()} />;
+  return <primitive object={obj} />;
 };
 
 const SceneContent: FC<{
@@ -188,10 +174,6 @@ const ModelViewer: FC<ViewerProps> = ({
   autoRotateSpeed = 0.35,
   onModelLoaded,
 }) => {
-  // Preload hook calls should also be unconditional.
-  // The 'useGLTF.preload' hook is called here, but if you had other preloaders,
-  // they would need to be handled similarly.
-  // We'll call useGLTF.preload unconditionally, but it's only effective for gltf/glb files.
   useEffect(() => void useGLTF.preload(url), [url]);
 
   return (
@@ -208,7 +190,6 @@ const ModelViewer: FC<ViewerProps> = ({
           toneMapping: THREE.ACESFilmicToneMapping,
           outputColorSpace: THREE.SRGBColorSpace,
         }}
-        frameloop="demand"
       >
         <Suspense fallback={<Loader />}>
           <SceneContent
@@ -245,6 +226,7 @@ const ModelViewer: FC<ViewerProps> = ({
         <OrbitControls
           makeDefault
           enablePan={false}
+          enableDamping={false}
           enableRotate={enableManualRotation}
           enableZoom={enableManualZoom}
           minDistance={minZoomDistance}
