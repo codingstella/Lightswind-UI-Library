@@ -1,4 +1,5 @@
 import * as React from "react";
+import ReactDOM from "react-dom";
 import { cn } from "@/components/lib/utils";
 import { CircleXIcon } from "lucide-react";
 import { motion, AnimatePresence, HTMLMotionProps } from "framer-motion";
@@ -30,7 +31,7 @@ const Popover: React.FC<PopoverProps> = ({
   defaultOpen = false,
   open: controlledOpen,
   onOpenChange,
-  closeOnOutsideClick = true, // <-- CHANGE #1: Destructure the prop with a default value of 'true'
+  closeOnOutsideClick = true,
 }) => {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
 
@@ -50,10 +51,7 @@ const Popover: React.FC<PopoverProps> = ({
     [isControlled, onOpenChange, open]
   );
 
-  // Close popover when clicking outside (now conditional)
   React.useEffect(() => {
-    // <-- CHANGE #2: The entire effect is now conditional
-    // If the prop is false, we don't add the event listener at all.
     if (!open || !closeOnOutsideClick) {
       return;
     }
@@ -79,10 +77,8 @@ const Popover: React.FC<PopoverProps> = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-    // <-- CHANGE #3: Add the new prop to the dependency array
   }, [open, setOpen, closeOnOutsideClick]);
 
-  // Body scroll lock to prevent background scrolling when modal is open
   React.useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
@@ -100,9 +96,6 @@ const Popover: React.FC<PopoverProps> = ({
     </PopoverContext.Provider>
   );
 };
-
-// --- PopoverTrigger and PopoverContent remain the same ---
-// (No changes needed for the other components)
 
 interface PopoverTriggerProps {
   asChild?: boolean;
@@ -158,10 +151,11 @@ const PopoverTrigger: React.FC<PopoverTriggerProps> = ({
 interface PopoverContentProps extends Omit<HTMLMotionProps<"div">, "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart" | "onAnimationEnd"> {
   align?: "center" | "start" | "end";
   sideOffset?: number;
+  hideCloseButton?: boolean;
 }
 
 const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
-  ({ className, align = "center", sideOffset = 4, children, ...props }, ref) => {
+  ({ className, align = "center", sideOffset = 4, hideCloseButton = false, children, ...props }, ref) => {
     const context = React.useContext(PopoverContext);
     if (!context) {
       throw new Error("PopoverContent must be used within a Popover");
@@ -169,7 +163,9 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
 
     const { open, setOpen } = context;
 
-    return (
+    if (typeof window === "undefined") return null;
+
+    return ReactDOM.createPortal(
       <AnimatePresence>
         {open && (
           <>
@@ -182,34 +178,41 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
                   setOpen(false);
                 }
               }}
-              className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm transition-opacity"
+              className="fixed inset-0 z-[9998] bg-black/50 backdrop-blur-xs transition-opacity"
             />
             <motion.div
               ref={ref}
               data-popover-content
-              initial={{ opacity: 0, scale: 0.9, x: "-50%", y: "-50%" }}
+              initial={{ opacity: 0, scale: 0.92, x: "-50%", y: "-50%" }}
               animate={{ opacity: 1, scale: 1, x: "-50%", y: "-50%" }}
-              exit={{ opacity: 0, scale: 0.9, x: "-50%", y: "-50%" }}
-              transition={{ type: "spring", damping: 20, stiffness: 300 }}
+              exit={{ opacity: 0, scale: 0.92, x: "-50%", y: "-50%" }}
+              transition={{ type: "spring", damping: 22, stiffness: 350 }}
               className={cn(
-                "fixed z-50 left-1/2 top-1/2 w-[95vw] sm:w-auto max-w-[95vw] sm:max-w-[90vw] rounded-2xl border bg-popover text-popover-foreground shadow-2xl outline-none",
-                "max-h-[95vh] sm:max-h-[calc(100vh-4rem)] overflow-y-auto",
+                "fixed z-[9999] left-1/2 top-1/2 w-[95vw] sm:w-auto max-w-[95vw] sm:max-w-[90vw] rounded-2xl border bg-popover text-popover-foreground shadow-2xl outline-none p-5",
+                "max-h-[90dvh] sm:max-h-[calc(100dvh-4rem)] overflow-y-auto",
+                "[.lw-3d_&]:bg-gradient-to-b [.lw-3d_&]:from-white [.lw-3d_&]:to-zinc-50/95 dark:[.lw-3d_&]:from-zinc-900 dark:[.lw-3d_&]:to-zinc-950",
+                "[.lw-3d_&]:border-black/10 dark:[.lw-3d_&]:border-white/10",
+                "[.lw-3d_&]:shadow-[inset_0_1.5px_0_0_rgba(255,255,255,0.45),0_16px_32px_-8px_rgba(0,0,0,0.12)]",
+                "dark:[.lw-3d_&]:shadow-[inset_0_1.5px_0_0_rgba(255,255,255,0.15),0_16px_32px_-8px_rgba(0,0,0,0.5)]",
                 className
               )}
               data-lenis-prevent
               {...props}
             >
-              <button
-                onClick={() => setOpen(false)}
-                className="absolute top-3 right-3 z-50 p-1.5 bg-zinc-100/80 dark:bg-zinc-800/80 backdrop-blur-md rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-all"
-              >
-                <CircleXIcon className="w-5 h-5 text-zinc-600 dark:text-zinc-400" />
-              </button>
+              {!hideCloseButton && (
+                <button
+                  onClick={() => setOpen(false)}
+                  className="absolute top-3.5 right-3.5 z-50 p-1.5 bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground backdrop-blur-md rounded-full border border-border/50 transition-all cursor-pointer"
+                >
+                  <CircleXIcon className="w-4 h-4" />
+                </button>
+              )}
               {(children as React.ReactNode)}
             </motion.div>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
     );
   }
 );

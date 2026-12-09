@@ -1,11 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, useInView } from 'framer-motion';
-import {
-    LucideIcon,
-    TrendingUp, // Generic icon for fallback
-    Search,
-    DeleteIcon,
-} from 'lucide-react';
+import { LucideIcon, Search, DeleteIcon } from 'lucide-react';
 
 // NOTE: Placeholder for your custom Input component
 const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => (

@@ -12,6 +12,8 @@ interface SelectContextType {
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  itemLabels: Record<string, React.ReactNode>;
+  registerItem: (value: string, label: React.ReactNode) => void;
 }
 
 const SelectContext = React.createContext<SelectContextType | undefined>(
@@ -45,6 +47,14 @@ const Select: React.FC<SelectProps> = ({
   const [isOpen, setIsOpen] = React.useState(open || defaultOpen);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [itemLabels, setItemLabels] = React.useState<Record<string, React.ReactNode>>({});
+
+  const registerItem = React.useCallback((val: string, label: React.ReactNode) => {
+    setItemLabels((prev) => {
+      if (prev[val] === label) return prev;
+      return { ...prev, [val]: label };
+    });
+  }, []);
 
   React.useEffect(() => {
     if (value !== undefined) {
@@ -96,6 +106,8 @@ const Select: React.FC<SelectProps> = ({
         triggerRef,
         searchQuery,
         setSearchQuery,
+        itemLabels,
+        registerItem,
       }}
     >
       {children}
@@ -125,42 +137,12 @@ const SelectValue = React.forwardRef<HTMLSpanElement, SelectValueProps>(
     if (!context) {
       throw new Error("SelectValue must be used within a Select");
     }
-    // This is a bit of a hack to get the children from the parent Select component.
-    // A better implementation would involve passing a map of values to display labels via context.
-    // For simplicity, we are assuming children are passed directly or can be inferred.
-    const parentChildren =
-      (context as any).__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED
-        ?.children || children;
 
-    let displayValue: React.ReactNode = null;
-
-    const findDisplayValue = (nodes: React.ReactNode) => {
-      React.Children.forEach(nodes, (node) => {
-        if (!React.isValidElement(node)) return;
-        if (displayValue) return;
-
-        const element = node as React.ReactElement<any>;
-        // Check if it's a SelectItem
-        if (
-          (element.type as any).displayName === "SelectItem" &&
-          element.props.value === context.value
-        ) {
-          displayValue = element.props.children;
-        }
-        // Check if it's a SelectGroup and recurse
-        else if ((element.type as any).displayName === "SelectGroup") {
-          findDisplayValue(element.props.children);
-        }
-      });
-    };
-
-    findDisplayValue(parentChildren);
-
-    const content = displayValue || context.value || placeholder;
+    const displayValue = (context.value ? context.itemLabels[context.value] : null) || children || context.value || placeholder;
 
     return (
-      <span ref={ref} className={cn("text-sm", className)} {...props}>
-        {content || (
+      <span ref={ref} className={cn("text-sm truncate block", className)} {...props}>
+        {displayValue || (
           <span className="text-muted-foreground">Select an option</span>
         )}
       </span>
@@ -196,7 +178,12 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
         type="button"
         data-state={open ? "open" : "closed"}
         className={cn(
-          "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1 transition-all duration-300",
+          "flex h-10 w-full items-center justify-between rounded-full border px-4 py-2 text-sm font-medium [&>span]:line-clamp-1 disabled:cursor-not-allowed disabled:opacity-50",
+          // glass pill: bright top edge, frosted body, soft lift on hover
+          "border-black/10 bg-gradient-to-b from-white/95 to-white/70 text-zinc-900 shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(15,18,25,0.06)] backdrop-blur-xl",
+          "dark:border-white/15 dark:from-white/[0.08] dark:to-white/[0.02] dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]",
+          "transition-[box-shadow,border-color,transform] duration-300 ease-[cubic-bezier(.16,1,.3,1)] hover:border-black/15 hover:shadow-[inset_0_1px_0_#fff,0_0_0_4px_rgba(15,18,25,0.04),0_6px_18px_-8px_rgba(15,18,25,0.25)] dark:hover:border-white/25 dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_0_4px_rgba(255,255,255,0.04),0_8px_22px_-10px_rgba(0,0,0,0.7)] active:scale-[0.99]",
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "[.lw-3d_&]:bg-gradient-to-b [.lw-3d_&]:from-white [.lw-3d_&]:to-zinc-50/95 dark:[.lw-3d_&]:from-zinc-900 dark:[.lw-3d_&]:to-zinc-950",
           "[.lw-3d_&]:border-black/10 dark:[.lw-3d_&]:border-white/10",
           "[.lw-3d_&]:shadow-[inset_0_1.5px_0_0_rgba(255,255,255,0.45),0_1.5px_2px_0_rgba(0,0,0,0.06),0_1px_1px_0_rgba(0,0,0,0.04)]",
@@ -217,7 +204,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
             placeholder="Search..."
             className="w-full bg-transparent p-0 text-sm 
     border-none outline-none ring-0 focus:outline-none focus:ring-0 
-    active:outline-none active:ring-0"
+    active:outline-none active:ring-0 text-foreground placeholder:text-muted-foreground"
             style={{ boxShadow: "none" }} // ensure Chrome removes highlight
           />
         ) : (
@@ -225,7 +212,7 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
         )}
         <ChevronDown
           className={cn(
-            "h-4 w-4 opacity-50 transition-transform duration-200",
+            "h-4 w-4 opacity-50 transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] shrink-0 ml-1",
             open && "rotate-180"
           )}
         />
@@ -288,7 +275,7 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
       if (!open || !triggerRef.current) return;
 
       const updatePosition = () => {
-        if (!triggerRef.current) return; // Guard against null ref
+        if (!triggerRef.current) return;
 
         const triggerRect = triggerRef.current.getBoundingClientRect();
         const viewportHeight = window.innerHeight;
@@ -297,59 +284,45 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
         const spaceBelow = viewportHeight - triggerRect.bottom;
         const spaceAbove = triggerRect.top;
 
-        const preferredMaxHeight = 224; // A common max-height for dropdowns (e.g., tailwind's h-56)
+        const preferredMaxHeight = 240;
 
-        // Decide whether to show the dropdown below or above the trigger
         const showBelow =
-          spaceBelow >= preferredMaxHeight || spaceBelow > spaceAbove;
+          spaceBelow >= 160 || spaceBelow >= spaceAbove;
 
         const newSide = showBelow ? "bottom" : "top";
         setCurrentSide(newSide);
 
-        // Define the styles that will be applied
         const newStyles: React.CSSProperties = {
-          position: "absolute",
+          position: "fixed",
           width: `${triggerRect.width}px`,
+          zIndex: 100001,
         };
 
-        // --- START OF FIX ---
-        // This is the key change. We now calculate position differently
-        // for 'top' and 'bottom' to ensure it's always attached correctly.
-
         if (newSide === "bottom") {
-          const availableHeight = spaceBelow - sideOffset - 8; // 8px for margin
-          newStyles.maxHeight = `${Math.min(preferredMaxHeight, Math.max(0, availableHeight))}px`;
-          newStyles.top = `${triggerRect.bottom + window.scrollY + sideOffset}px`;
-        } else { // Position above the trigger
-          const availableHeight = spaceAbove - sideOffset - 8; // 8px for margin
-          newStyles.maxHeight = `${Math.min(preferredMaxHeight, Math.max(0, availableHeight))}px`;
-          // By setting `bottom`, we anchor the dropdown's bottom edge to the trigger's top edge.
-          // This solves the gap issue completely.
-          newStyles.bottom = `${viewportHeight - triggerRect.top - window.scrollY + sideOffset}px`;
+          const availableHeight = spaceBelow - sideOffset - 12;
+          newStyles.maxHeight = `${Math.min(preferredMaxHeight, Math.max(120, availableHeight))}px`;
+          newStyles.top = `${triggerRect.bottom + sideOffset}px`;
+        } else {
+          const availableHeight = spaceAbove - sideOffset - 12;
+          newStyles.maxHeight = `${Math.min(preferredMaxHeight, Math.max(120, availableHeight))}px`;
+          newStyles.bottom = `${viewportHeight - triggerRect.top + sideOffset}px`;
         }
 
-        // --- END OF FIX ---
-
-        // Handle horizontal alignment
         let left = triggerRect.left;
         if (align === "center") {
-          // This calculation was slightly off, corrected to center based on content width if known,
-          // but for a select, centering on trigger is usually sufficient.
-          left = triggerRect.left + (triggerRect.width / 2) - (triggerRect.width / 2); // Assumes content width = trigger width
+          left = triggerRect.left;
         } else if (align === "end") {
           left = triggerRect.right - triggerRect.width;
         }
 
-        // Prevent overflow from the right edge of the viewport
-        if (left + triggerRect.width > viewportWidth) {
-          left = viewportWidth - triggerRect.width - 8; // 8px margin
+        if (left + triggerRect.width > viewportWidth - 8) {
+          left = viewportWidth - triggerRect.width - 8;
         }
-        // Prevent overflow from the left edge of the viewport
-        if (left < 0) {
-          left = 8; // 8px margin
+        if (left < 8) {
+          left = 8;
         }
 
-        newStyles.left = `${left + window.scrollX}px`;
+        newStyles.left = `${left}px`;
 
         setCalculatedStyle(newStyles);
       };
@@ -432,9 +405,7 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
           const matchedItems = React.Children.toArray(
             element.props.children
           ).filter((groupChild) => {
-            if (
-              React.isValidElement(groupChild)
-            ) {
+            if (React.isValidElement(groupChild)) {
               const groupElement = groupChild as React.ReactElement<any>;
               if ((groupElement.type as any).displayName === "SelectItem") {
                 const text = getChildText(groupElement.props.children);
@@ -462,7 +433,6 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
       });
     }, [children, searchQuery]);
 
-    // Check if there are any children to render after filtering
     const hasVisibleChildren = React.Children.count(filteredChildren) > 0;
 
     if (!mounted) return null;
@@ -474,7 +444,10 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
             ref={combinedRef}
             style={calculatedStyle}
             className={cn(
-              "z-50 min-w-[var(--lw-select-trigger-width)] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md transition-all duration-300",
+              "z-[100001] min-w-[var(--lw-select-trigger-width)] overflow-hidden rounded-[18px] border text-zinc-900 dark:text-zinc-100",
+              // frosted glass list
+              "border-black/10 bg-white/85 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_#fff,0_24px_60px_-20px_rgba(15,18,25,0.35)]",
+              "dark:border-white/15 dark:bg-zinc-900/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_30px_70px_-20px_rgba(0,0,0,0.8)]",
               "[.lw-3d_&]:bg-gradient-to-b [.lw-3d_&]:from-white [.lw-3d_&]:to-zinc-50/95 dark:[.lw-3d_&]:from-zinc-900 dark:[.lw-3d_&]:to-zinc-950",
               "[.lw-3d_&]:border-black/10 dark:[.lw-3d_&]:border-white/10",
               "[.lw-3d_&]:shadow-[inset_0_1.5px_0_0_rgba(255,255,255,0.45),0_12px_24px_-4px_rgba(0,0,0,0.08),0_4px_12px_-2px_rgba(0,0,0,0.04)]",
@@ -483,24 +456,24 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
               "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
               className
             )}
-            initial={{ opacity: 0, y: currentSide === "bottom" ? -10 : 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: currentSide === "bottom" ? -10 : 10 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: currentSide === "bottom" ? -6 : 6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: currentSide === "bottom" ? -6 : 6, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             {...props}
           >
             <SelectScrollUpButton />
             <div
-              className="p-1"
+              className="p-1.5 overflow-y-auto overscroll-contain tiny-scrollbar space-y-0.5"
               style={{
-                maxHeight: calculatedStyle.maxHeight,
-                overflowY: "auto",
+                maxHeight: calculatedStyle.maxHeight || "240px",
               }}
+              data-lenis-prevent
             >
               {hasVisibleChildren ? (
                 filteredChildren
               ) : (
-                <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                <div className="px-3 py-3 text-xs text-muted-foreground text-center">
                   No results found.
                 </div>
               )}
@@ -521,7 +494,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <span
     ref={ref}
-    className={cn("py-1.5 pl-8 pr-2 text-sm font-semibold", className)}
+    className={cn("block px-3 pb-1 pt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500", className)}
     {...props}
   />
 ));
@@ -539,26 +512,33 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
       throw new Error("SelectItem must be used within a Select");
     }
 
-    const { value: selectedValue, onValueChange, setOpen } = context;
+    const { value: selectedValue, onValueChange, setOpen, registerItem } = context;
     const isSelected = selectedValue === value;
+
+    React.useEffect(() => {
+      if (value && children) {
+        registerItem(value, children);
+      }
+    }, [value, children, registerItem]);
 
     const handleSelect = (e: React.MouseEvent) => {
       if (disabled) return;
       e.preventDefault();
       e.stopPropagation();
       onValueChange(value);
-      setTimeout(() => setOpen(false), 50); // Small delay to show selection
+      setOpen(false);
     };
 
     return (
       <div
         ref={ref}
         className={cn(
-          "relative flex w-full select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent focus:text-accent-foreground",
+          "relative flex h-9 w-full select-none items-center rounded-xl pl-3 pr-8 text-[13px] outline-none transition-colors cursor-pointer",
+          "hover:bg-black/[0.05] focus-visible:bg-black/[0.05] dark:hover:bg-white/[0.08] dark:focus-visible:bg-white/[0.08]",
           isSelected
-            ? "bg-accent text-accent-foreground"
-            : "hover:bg-accent hover:text-accent-foreground",
-          disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer",
+            ? "text-zinc-950 dark:text-white font-semibold"
+            : "text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white",
+          disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "",
           className
         )}
         onClick={handleSelect}
@@ -573,10 +553,10 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
         tabIndex={disabled ? -1 : 0}
         {...props}
       >
-        <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-          {isSelected && <Check className="h-4 w-4" />}
+        <span className="absolute right-3 flex h-3.5 w-3.5 items-center justify-center">
+          <Check className={cn("h-3.5 w-3.5 transition-[opacity,transform] duration-300 ease-[cubic-bezier(.16,1,.3,1)]", isSelected ? "opacity-100 scale-100" : "opacity-0 scale-50")} />
         </span>
-        <span className="text-sm">{children}</span>
+        <span className="truncate">{children}</span>
       </div>
     );
   }
@@ -589,7 +569,7 @@ const SelectSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-muted", className)}
+    className={cn("mx-2 my-1 h-px bg-black/[0.06] dark:bg-white/[0.08]", className)}
     {...props}
   />
 ));

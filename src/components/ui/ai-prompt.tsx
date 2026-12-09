@@ -59,7 +59,7 @@ const MIN_HEIGHT = 48;
 const MAX_HEIGHT = 164;
 
 const AnimatedPlaceholder = ({ showSearch }: { showSearch: boolean }) => (
-  <AnimatePresence mode="wait">
+  <AnimatePresence>
     <motion.p
       key={showSearch ? "search" : "ask"}
       initial={{ opacity: 0, y: 5 }}
@@ -69,7 +69,7 @@ const AnimatedPlaceholder = ({ showSearch }: { showSearch: boolean }) => (
       className="pointer-events-none w-[1500px] text-sm absolute 
       text-black/70 dark:text-white/70"
     >
-      {showSearch ? "Search the web..." : "Ask Skiper Ai..."}
+      {showSearch ? "Search the web..." : "Ask Lightswind AI..."}
     </motion.p>
   </AnimatePresence>
 );
@@ -169,7 +169,7 @@ export function AiInput() {
                   <div className="absolute w-[100px] h-[100px] top-14 -left-4">
                     <img
                       className="object-cover rounded-2xl"
-                      src={imagePreview || "/picture1.jpeg"}
+                      src={imagePreview}
                       height={500}
                       width={500}
                       alt="additional image"

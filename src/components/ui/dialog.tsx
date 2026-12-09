@@ -166,7 +166,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+                            className="absolute inset-0 bg-black/40 backdrop-blur-[6px] dark:bg-black/60"
                             onClick={() => setOpen(false)}
                         />
 
@@ -183,8 +183,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                                 opacity: { duration: 0.2 }
                             }}
                             className={cnFunction(
-                                `relative z-[9999] w-full max-w-lg rounded-2xl border 
-                bg-background p-6 shadow-lg max-h-[90vh] overflow-y-auto`,
+                                `relative z-[9999] w-full max-w-lg rounded-[24px] p-6 max-h-[90vh] overflow-y-auto border border-black/10 bg-white/85 text-zinc-900 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_#fff,0_24px_60px_-20px_rgba(15,18,25,0.35)] dark:border-white/15 dark:bg-zinc-900/80 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_30px_70px_-20px_rgba(0,0,0,0.8)]`,
                                 className
                             )}
                             role="dialog"
@@ -196,7 +195,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                             {!hideCloseButton && (
                                 <button
                                     onClick={() => setOpen(false)}
-                                    className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
+                                    className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-zinc-500 transition-colors hover:bg-black/[0.05] hover:text-zinc-900 dark:hover:bg-white/[0.08] dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 disabled:pointer-events-none"
                                     aria-label="Close dialog"
                                 >
                                     <X className="h-4 w-4" />

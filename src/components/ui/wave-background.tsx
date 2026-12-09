@@ -107,12 +107,15 @@ function WaveBackground({
   const isInView = useInView(containerRef);
   const visibilityRef = useRef(true);
 
-  // Mouse interactivity state refs (zero React re-renders during active mouseMove)
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const mouseStrengthRef = useRef({ value: 0, targetValue: 0 });
+  const startRenderRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     visibilityRef.current = isInView;
+    if (isInView && startRenderRef.current) {
+      startRenderRef.current();
+    }
   }, [isInView]);
 
   useEffect(() => {
@@ -131,7 +134,7 @@ function WaveBackground({
 
     const gl = canvas.getContext("webgl");
     if (!gl) {
-      console.error("WebGL not supported");
+      console.warn("WebGL not supported");
       return;
     }
 
@@ -241,17 +244,23 @@ function WaveBackground({
     let startTime = Date.now();
     let animationFrameId: number;
 
+    let width = canvas.clientWidth || 300;
+    let height = canvas.clientHeight || 200;
+    canvas.width = width;
+    canvas.height = height;
+
+    const handleResize = () => {
+      width = canvas.clientWidth || 300;
+      height = canvas.clientHeight || 200;
+      canvas.width = width;
+      canvas.height = height;
+    };
+    window.addEventListener("resize", handleResize);
+
     const render = () => {
       if (!visibilityRef.current) {
-        animationFrameId = requestAnimationFrame(render);
+        // Completely halt rAF scheduling when not in view
         return;
-      }
-
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
       }
 
       gl.useProgram(program);
@@ -285,9 +294,14 @@ function WaveBackground({
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    startRenderRef.current = render;
+    if (visibilityRef.current) {
+      render();
+    }
 
     return () => {
+      startRenderRef.current = null;
+      window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(animationFrameId);
       gl.deleteProgram(program);
       gl.deleteShader(vertexShader);

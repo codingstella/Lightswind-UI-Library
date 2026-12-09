@@ -63,23 +63,18 @@ const InteractiveGridBackground: React.FC<InteractiveGridBackgroundProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  // Mouse tracking
+  // Mouse tracking (zero layout thrashing during scroll)
   useEffect(() => {
     let rect: DOMRect | null = null;
     const container = containerRef.current;
 
-    const updateRect = () => {
-      if (container) {
-        rect = container.getBoundingClientRect();
-      }
+    const onScrollOrResize = () => {
+      // Invalidate cached rect without calling getBoundingClientRect() during scroll!
+      rect = null;
     };
 
-    // Initialize rect
-    updateRect();
-
-    // Update rect on resize or scroll
-    window.addEventListener("resize", updateRect);
-    window.addEventListener("scroll", updateRect, { passive: true });
+    window.addEventListener("resize", onScrollOrResize);
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
 
     const handleMouseMove = (e: MouseEvent) => {
       if (!container) return;
@@ -108,8 +103,8 @@ const InteractiveGridBackground: React.FC<InteractiveGridBackgroundProps> = ({
 
     window.addEventListener("mousemove", handleMouseMove);
     return () => {
-      window.removeEventListener("resize", updateRect);
-      window.removeEventListener("scroll", updateRect);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("mousemove", handleMouseMove);
     };
   }, [gridSize, trailLength]);
@@ -188,11 +183,40 @@ const InteractiveGridBackground: React.FC<InteractiveGridBackgroundProps> = ({
 
         ctx.fillRect(cell.x * gridSize, cell.y * gridSize, gridSize, gridSize);
       });
+      ctx.shadowBlur = 0;
 
-      requestAnimationFrame(draw);
+      if (isVisible) {
+        animationFrameId = requestAnimationFrame(draw);
+      }
     };
 
+    let animationFrameId: number;
+    let isVisible = true;
+
+    const container = containerRef.current;
+    let observer: IntersectionObserver | null = null;
+
+    if (container && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const wasVisible = isVisible;
+          isVisible = entry && entry.isIntersecting;
+          if (isVisible && !wasVisible) {
+            cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(draw);
+          }
+        },
+        { rootMargin: "150px" }
+      );
+      observer.observe(container);
+    }
+
     draw();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      if (observer) observer.disconnect();
+    };
   }, [
     gridSize,
     width,

@@ -58,6 +58,24 @@ export const ToggleTheme = ({
         return () => observer.disconnect()
     }, [])
 
+    useEffect(() => {
+        if (animationType === 'flip-x-in') return
+
+        let styleElement = document.getElementById("toggle-theme-vt-override") as HTMLStyleElement
+        if (!styleElement) {
+            styleElement = document.createElement("style")
+            styleElement.id = "toggle-theme-vt-override"
+            styleElement.textContent = `
+                ::view-transition-old(root),
+                ::view-transition-new(root) {
+                    animation: none;
+                    mix-blend-mode: normal;
+                }
+            `
+            document.head.appendChild(styleElement)
+        }
+    }, [animationType])
+
     const toggleTheme = useCallback(async () => {
         if (!buttonRef.current) return
 
@@ -303,36 +321,17 @@ export const ToggleTheme = ({
     }, [isDark, duration, animationType])
 
     return (
-        <>
-            <button
-                ref={buttonRef}
-                onClick={toggleTheme}
-                className={cn(
-                    "p-2 rounded-full transition-colors duration-300",
-                    isDark ? "hover:text-amber-400" : "hover:text-primarylw",
-                    className
-                )}
-                {...props}
-            >
-                {isDark ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
-            </button>
-
-            {/* This inline <style> block is necessary to override the default 
-                view transition animation for all JS-based effects.
-            */}
-            {animationType !== 'flip-x-in' && (
-                <style
-                    dangerouslySetInnerHTML={{
-                        __html: `
-                            ::view-transition-old(root),
-                            ::view-transition-new(root) {
-                                animation: none;
-                                mix-blend-mode: normal;
-                            }
-                        `,
-                    }}
-                />
+        <button
+            ref={buttonRef}
+            onClick={toggleTheme}
+            className={cn(
+                "p-2 rounded-full transition-colors duration-300",
+                isDark ? "hover:text-amber-400" : "hover:text-primarylw",
+                className
             )}
-        </>
+            {...props}
+        >
+            {isDark ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
+        </button>
     )
 }

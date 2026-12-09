@@ -190,7 +190,7 @@ const SatinFlow: React.FC<SatinFlowProps> = ({
 
     const gl = canvas.getContext("webgl");
     if (!gl) {
-      console.error("WebGL not supported");
+      console.warn("WebGL not supported");
       return;
     }
 

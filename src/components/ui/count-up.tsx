@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useEffect, useRef } from "react";
 import { motion, useMotionValue, useTransform, animate } from "framer-motion";
 import { cn } from "@/components/lib/utils";
@@ -47,7 +49,7 @@ const colorSchemes = {
   gradient: "bg-clip-text text-transparent bg-gradient-to-r from-primarylw to-purple-600",
   primary: "text-primary",
   secondary: "text-secondary",
-  custom: "", // use customColor
+  custom: "",
 };
 
 export function CountUp({
@@ -70,75 +72,61 @@ export function CountUp({
   const [hasAnimated, setHasAnimated] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const count = useMotionValue(0);
-  const rounded = useTransform(count, function (latest) {
-    return formatValue(latest, decimals, separator);
-  });
-
-  const animationConfig = {
-    ...(animationStyles[animationStyle] as any),
-    ease: easingFunctions[easing],
-    duration: animationStyle === "default" ? duration : undefined,
-  };
+  const rounded = useTransform(count, (latest) =>
+    formatValue(latest, decimals, separator)
+  );
 
   useEffect(() => {
-    if (!triggerOnView) {
-      animate(count.get(), value, {
-        ...animationConfig,
-        onUpdate: function (latest) {
-          return count.set(latest);
-        },
-        onComplete: function () {
+    let controls: { stop: () => void } | null = null;
+
+    const startAnimation = () => {
+      controls = animate(count.get(), value, {
+        ...(animationStyles[animationStyle] as any),
+        ease: easingFunctions[easing],
+        duration: animationStyle === "default" ? duration : undefined,
+        onUpdate: (latest) => count.set(latest),
+        onComplete: () => {
           setHasAnimated(true);
-          if (onAnimationComplete) onAnimationComplete();
+          onAnimationComplete?.();
         },
       });
-      return;
+    };
+
+    if (!triggerOnView || hasAnimated) {
+      startAnimation();
+      return () => controls?.stop();
     }
 
     const observer = new IntersectionObserver(
-      function ([entry]) {
+      ([entry]) => {
         if (entry.isIntersecting && !hasAnimated) {
-          animate(count.get(), value, {
-            ...animationConfig,
-            onUpdate: function (latest) {
-              return count.set(latest);
-            },
-            onComplete: function () {
-              setHasAnimated(true);
-              if (onAnimationComplete) onAnimationComplete();
-            },
-          });
+          startAnimation();
         }
       },
       { threshold: 0.1 }
     );
 
-    if (containerRef.current) observer.observe(containerRef.current);
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
 
-    return function () {
-      return observer.disconnect();
+    return () => {
+      controls?.stop();
+      observer.disconnect();
     };
-  }, [value, triggerOnView, hasAnimated]);
+  }, [value, duration, easing, animationStyle, triggerOnView, hasAnimated, onAnimationComplete, count]);
 
-  useEffect(
-    function () {
-      if (hasAnimated || !triggerOnView) {
-        animate(count.get(), value, {
-          ...animationConfig,
-          onUpdate: function (latest) {
-            return count.set(latest);
-          },
-          onComplete: onAnimationComplete,
-        });
-      }
-    },
-    [value, animationConfig, hasAnimated, triggerOnView, onAnimationComplete]
-  );
-
+  const hasCustomTextColor = className?.includes("text-") || numberClassName?.includes("text-");
   const colorClass =
-    colorScheme === "custom" && customColor ? "" : colorSchemes[colorScheme];
+    colorScheme === "custom" && customColor
+      ? ""
+      : colorScheme !== "default"
+      ? colorSchemes[colorScheme]
+      : hasCustomTextColor
+      ? ""
+      : colorSchemes.default;
 
-  const getHoverAnimation = function () {
+  const getHoverAnimation = () => {
     if (!interactive) return {};
     return {
       whileHover: {
@@ -157,9 +145,10 @@ export function CountUp({
   return (
     <div
       ref={containerRef}
-      // Using cn directly with string literals for classes
       className={cn(
-        "inline-flex items-center justify-center text-4xl font-bold text-black dark:textwhite",
+        "inline-flex items-center justify-center font-bold",
+        !hasCustomTextColor && "text-foreground",
+        !className?.includes("text-") && "text-4xl",
         className
       )}
     >
@@ -168,10 +157,12 @@ export function CountUp({
         className={cn("flex items-center transition-all", colorClass, numberClassName)}
         style={colorScheme === "custom" && customColor ? { color: customColor } : undefined}
       >
-        {prefix && <span className="mr-1 text-foreground">{prefix}</span>}
-        <motion.span className=" text-foreground">{rounded}</motion.span>
-        {suffix && <span className="ml-1  text-foreground">{suffix}</span>}
+        {prefix && <span className="mr-1">{prefix}</span>}
+        <motion.span>{rounded}</motion.span>
+        {suffix && <span className="ml-1">{suffix}</span>}
       </motion.div>
     </div>
   );
 }
+
+export default CountUp;

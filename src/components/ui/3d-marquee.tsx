@@ -1,7 +1,8 @@
 "use client";
 
+import React, { useMemo } from "react";
 import { motion } from "framer-motion";
-import React from "react";
+import { cn } from "@/components/lib/utils";
 
 export interface MarqueeImage {
   src: string;
@@ -13,7 +14,7 @@ export interface MarqueeImage {
 export interface ThreeDMarqueeProps {
   images: MarqueeImage[];
   className?: string;
-  cols?: number; // default is 4
+  cols?: number;
   onImageClick?: (image: MarqueeImage, index: number) => void;
 }
 
@@ -23,78 +24,87 @@ export const ThreeDMarquee: React.FC<ThreeDMarqueeProps> = ({
   cols = 4,
   onImageClick,
 }) => {
-  // Clone the image list twice
-  const duplicatedImages = [...images, ...images];
+  const safeCols = Math.max(2, Math.min(6, cols));
 
-  const groupSize = Math.ceil(duplicatedImages.length / cols);
-  const imageGroups = Array.from({ length: cols }, (_, index) =>
-    duplicatedImages.slice(index * groupSize, (index + 1) * groupSize)
-  );
+  const columns = useMemo(() => {
+    const pool = images.length > 0 ? [...images, ...images] : [];
+    const buckets: MarqueeImage[][] = Array.from({ length: safeCols }, () => []);
+    pool.forEach((img, index) => {
+      buckets[index % safeCols].push(img);
+    });
+    return buckets;
+  }, [images, safeCols]);
 
-  const handleImageClick = (image: MarqueeImage, globalIndex: number) => {
+  const handleSelect = (image: MarqueeImage, index: number) => {
     if (onImageClick) {
-      onImageClick(image, globalIndex);
+      onImageClick(image, index);
     } else if (image.href) {
-      window.open(image.href, image.target || "_self");
+      window.open(image.href, image.target || "_self", "noopener,noreferrer");
     }
   };
 
   return (
     <section
-      className={`mx-auto block h-[600px] max-sm:h-[400px] 
-        overflow-hidden rounded-2xl bg-white dark:bg-black ${className}`}
+      className={cn(
+        "relative mx-auto flex h-[540px] w-full items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-50 max-sm:h-[380px] dark:border-zinc-800 dark:bg-zinc-950",
+        className
+      )}
     >
       <div
-        className="flex w-full h-full items-center justify-center"
+        className="w-full max-w-6xl"
         style={{
-          transform: "rotateX(55deg) rotateY(0deg) rotateZ(45deg)",
+          transform: "perspective(1200px) rotateX(48deg) rotateZ(-28deg) scale(1.08)",
         }}
       >
-        <div className="w-full overflow-hidden scale-90 sm:scale-100">
-          <div
-            className={`relative grid h-full w-full origin-center 
-              grid-cols-2 sm:grid-cols-${cols} gap-4 transform 
-              `}
-          >
-            {imageGroups.map((imagesInGroup, idx) => (
+        <div
+          className="grid gap-5"
+          style={{ gridTemplateColumns: `repeat(${safeCols}, minmax(0, 1fr))` }}
+        >
+          {columns.map((group, colIdx) => {
+            const goingUp = colIdx % 2 === 0;
+            return (
               <motion.div
-                key={`column-${idx}`}
-                animate={{ y: idx % 2 === 0 ? 100 : -100 }}
+                key={colIdx}
+                animate={{ y: goingUp ? [-40, 60, -40] : [60, -40, 60] }}
                 transition={{
-                  duration: idx % 2 === 0 ? 10 : 15,
+                  duration: 14 + colIdx * 2,
                   repeat: Infinity,
-                  repeatType: "reverse",
+                  ease: "easeInOut",
                 }}
-                className="flex flex-col items-center gap-6 relative"
+                className="flex flex-col gap-5"
               >
-                <div className="absolute left-0 top-0 h-full w-0.5 bg-gray-200 dark:bg-gray-700" />
-                {imagesInGroup.map((image, imgIdx) => {
-                  const globalIndex = idx * groupSize + imgIdx;
-                  const isClickable = image.href || onImageClick;
-
+                {group.map((item, idx) => {
+                  const globalIdx = idx * safeCols + colIdx;
+                  const interactive = Boolean(onImageClick || item.href);
                   return (
-                    <div key={`img-${imgIdx}`} className="relative">
-                      <div className="absolute top-0 left-0 w-full h-0.5 bg-gray-200 dark:bg-gray-700" />
-                      <motion.img
-                        whileHover={{ y: -10 }}
-                        transition={{ duration: 0.3, ease: "easeInOut" }}
-                        src={image.src}
-                        alt={image.alt}
-                        width={970}
-                        height={700}
-                        className={`aspect-[970/700] w-full max-w-[200px] rounded-lg object-cover ring ring-gray-300/30 dark:ring-gray-800/50 shadow-xl hover:shadow-2xl transition-shadow duration-300 ${
-                          isClickable ? "cursor-pointer" : ""
-                        }`}
-                        onClick={() => handleImageClick(image, globalIndex)}
+                    <motion.button
+                      key={`${colIdx}-${idx}`}
+                      type="button"
+                      disabled={!interactive}
+                      whileHover={{ y: -8, scale: 1.02 }}
+                      transition={{ duration: 0.2 }}
+                      onClick={() => interactive && handleSelect(item, globalIdx)}
+                      className={cn(
+                        "group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900",
+                        interactive ? "cursor-pointer" : "cursor-default"
+                      )}
+                    >
+                      <img
+                        src={item.src}
+                        alt={item.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                    </div>
+                    </motion.button>
                   );
                 })}
               </motion.div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 };
+
+export default ThreeDMarquee;

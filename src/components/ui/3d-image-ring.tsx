@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useMemo } from "react";
-import { motion, AnimatePresence, useMotionValue, easeOut } from "framer-motion";
+import { motion, useMotionValue, easeOut } from "framer-motion";
 import { cn } from "@/components/lib/utils"; // Assuming you have this utility for class names
 import { animate } from "framer-motion";
 
@@ -242,7 +242,6 @@ const handleDragEnd = () => {
             cursor: draggable ? "grab" : "default",
           }}
         >
-          <AnimatePresence>
             {showImages && images.map((imageUrl, index) => (
               <motion.div
                 key={index}
@@ -256,6 +255,7 @@ const handleDragEnd = () => {
                   backgroundSize: "cover",
                   backgroundRepeat: "no-repeat",
                   backfaceVisibility: "hidden",
+                  willChange: "transform",
                   rotateY: index * -angle,
                   z: -imageDistance * currentScale,
                   transformOrigin: `50% 50% ${imageDistance * currentScale}px`,
@@ -263,7 +263,6 @@ const handleDragEnd = () => {
                 }}
                 initial="hidden"
                 animate="visible"
-                exit="hidden"
                 variants={imageVariants} // Use the simplified variants object
                 custom={index} // Pass the index as a custom prop
                 transition={{
@@ -294,7 +293,6 @@ const handleDragEnd = () => {
                 }}
               />
             ))}
-          </AnimatePresence>
         </motion.div>
       </div>
     </div>

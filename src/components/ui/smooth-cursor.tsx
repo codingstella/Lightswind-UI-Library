@@ -1,3 +1,7 @@
+/**
+ * Includes adaptations derived from Magic UI (https://magicui.design)
+ * Copyright (c) 2024 Magic UI — MIT License
+ */
 "use client";
 
 import { motion, useSpring } from "framer-motion";

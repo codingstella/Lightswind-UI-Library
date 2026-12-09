@@ -7,6 +7,7 @@ type RippleLoaderProps = {
   size?: number;
   duration?: number; // in seconds
   logoColor?: string;
+  className?: string;
 };
 
 const RippleLoader: React.FC<RippleLoaderProps> = ({
@@ -14,6 +15,7 @@ const RippleLoader: React.FC<RippleLoaderProps> = ({
   size = 250,
   duration = 2, // use number for easier calculations
   logoColor = "grey",
+  className = "",
 }) => {
   const baseInset = 40;
   const rippleBoxes = Array.from({ length: 5 }, (_, i) => ({
@@ -25,7 +27,7 @@ const RippleLoader: React.FC<RippleLoaderProps> = ({
 
   return (
     <div
-      className="relative"
+      className={`relative ${className}`}
       style={{ width: size, height: size }}
     >
       {rippleBoxes.map((box, i) => (

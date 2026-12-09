@@ -179,16 +179,14 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps & Omit<React.HTMLAtt
         return currentDiff < closestDiff ? idx : closestIdx;
       }, 0); // Start with index 0 as the closest
 
-      setValues(prevValues => {
-        const newValues = [...prevValues];
-        newValues[closestThumbIndex] = newValue;
-        if (newValues.length > 1) {
-          newValues.sort((a, b) => a - b); // Keep sorted for multi-thumb
-        }
-        return newValues;
-      });
+      const newValues = [...values];
+      newValues[closestThumbIndex] = newValue;
+      if (newValues.length > 1) {
+        newValues.sort((a, b) => a - b); // Keep sorted for multi-thumb
+      }
+      setValues(newValues);
 
-      onValueChange?.(values); // Use the updated 'values' state for the callback
+      onValueChange?.(newValues);
     }, [disabled, draggingIndex, getValueFromClientX, onValueChange, values]);
 
 
@@ -229,16 +227,14 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps & Omit<React.HTMLAtt
           return; // Do not prevent default for unhandled keys
       }
 
-      setValues(prevValues => {
-        const newValues = [...prevValues];
-        newValues[index] = newValue;
-        if (newValues.length > 1) {
-          newValues.sort((a, b) => a - b); // Keep sorted for multi-thumb
-        }
-        return newValues;
-      });
+      const newValues = [...values];
+      newValues[index] = newValue;
+      if (newValues.length > 1) {
+        newValues.sort((a, b) => a - b); // Keep sorted for multi-thumb
+      }
+      setValues(newValues);
 
-      onValueChange?.(values); // Use the updated 'values' state for the callback
+      onValueChange?.(newValues);
       e.preventDefault(); // Prevent default scrolling behavior
     }, [disabled, values, min, max, step, onValueChange]);
 
@@ -273,7 +269,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps & Omit<React.HTMLAtt
         <div
           ref={trackRef}
           className={cn(
-            "relative h-2 w-full grow overflow-hidden rounded-full bg-secondary transition-all duration-300",
+            "relative h-1 w-full grow cursor-pointer overflow-hidden rounded-full bg-black/10 dark:bg-white/10 transition-all duration-300",
             "[.lw-3d_&]:shadow-[inset_0_1.5px_3px_0_rgba(0,0,0,0.15),0_1px_1px_0_rgba(255,255,255,0.05)]",
             "[.dark.lw-3d_&]:shadow-[inset_0_2px_4px_0_rgba(0,0,0,0.3)]",
             "[.lw-3d_&]:border [.lw-3d_&]:border-black/10 [.dark.lw-3d_&]:border-white/10",
@@ -285,7 +281,9 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps & Omit<React.HTMLAtt
           {values.length === 1 && (
             <div
               className={cn(
-                "absolute h-full bg-primary rounded-full transition-all duration-100 ease-out",
+                "absolute h-full rounded-full transition-all duration-100 ease-out",
+                // ink fill in light, chrome fill in dark
+                "bg-gradient-to-r from-zinc-950 to-zinc-600 dark:from-[#9aa0ad] dark:via-[#f4f5f8] dark:to-[#c9cdd6]",
                 "[.lw-3d_&]:bg-gradient-to-b [.lw-3d_&]:from-primary [.lw-3d_&]:to-primary/90"
               )}
               style={{
@@ -299,7 +297,9 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps & Omit<React.HTMLAtt
           {values.length > 1 && (
             <div
               className={cn(
-                "absolute h-full bg-primary rounded-full transition-all duration-100 ease-out",
+                "absolute h-full rounded-full transition-all duration-100 ease-out",
+                // ink fill in light, chrome fill in dark
+                "bg-gradient-to-r from-zinc-950 to-zinc-600 dark:from-[#9aa0ad] dark:via-[#f4f5f8] dark:to-[#c9cdd6]",
                 "[.lw-3d_&]:bg-gradient-to-b [.lw-3d_&]:from-primary [.lw-3d_&]:to-primary/90"
               )}
               style={{
@@ -319,14 +319,14 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps & Omit<React.HTMLAtt
               // Show tooltip if hovering OR currently dragging this thumb
               (tooltipHoverVisible || draggingIndex === index) ? "opacity-100" : "opacity-0",
               "transition-opacity duration-200",
-              "pointer-events-none -top-8"
+              "pointer-events-none -top-7"
             )}
             style={{
               left: `${getValuePercent(value)}%`,
               transform: "translateX(-50%)", // Center tooltip precisely
             }}
           >
-            <div className="px-2 py-1 text-xs font-semibold text-white dark:text-black bg-primary rounded shadow-sm whitespace-nowrap">
+            <div className="rounded-full bg-zinc-950 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-white shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)] whitespace-nowrap dark:bg-white dark:text-zinc-950">
               {Math.round(value * 100) / 100}
             </div>
           </div>
@@ -337,12 +337,14 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps & Omit<React.HTMLAtt
           <div
             key={`thumb-${index}`}
             className={cn(
-              "absolute block h-5 w-5 rounded-full border-2 border-primary bg-background shadow-sm transition-all",
-              // Key change: Optimized transition for immediate feedback
-              "duration-[&lsqb;50ms&rsqb;] ease-out", // Very short transition for responsiveness
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              "hover:scale-110",
-              draggingIndex === index && "scale-110 cursor-grabbing", // Apply dragging style
+              "absolute block h-4 w-[22px] rounded-full border",
+              // glass thumb with a chrome edge; widens a little while held
+              "border-black/10 bg-gradient-to-b from-white to-zinc-100 shadow-[inset_0_1px_0_#fff,0_2px_6px_rgba(15,18,25,0.25)]",
+              "dark:border-white/40 dark:from-white dark:to-zinc-300 dark:shadow-[inset_0_1px_0_#fff,0_2px_8px_rgba(0,0,0,0.5)]",
+              "transition-[scale,box-shadow] duration-300 ease-[cubic-bezier(.16,1,.3,1)]",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              "hover:shadow-[inset_0_1px_0_#fff,0_0_0_5px_rgba(15,18,25,0.06),0_2px_6px_rgba(15,18,25,0.25)] dark:hover:shadow-[inset_0_1px_0_#fff,0_0_0_5px_rgba(255,255,255,0.08),0_2px_8px_rgba(0,0,0,0.5)]",
+              draggingIndex === index && "scale-x-[1.2] scale-y-110 cursor-grabbing",
               disabled ? "cursor-not-allowed" : "cursor-grab",
               "[.lw-3d_&]:bg-gradient-to-b [.lw-3d_&]:from-white [.lw-3d_&]:to-zinc-50/95 [.dark.lw-3d_&]:from-zinc-800 [.dark.lw-3d_&]:to-zinc-900",
               "[.lw-3d_&]:border-black/15 [.dark.lw-3d_&]:border-white/15",

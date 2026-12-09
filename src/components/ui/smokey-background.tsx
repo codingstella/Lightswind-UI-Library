@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const vertexSmokeySource = `
   attribute vec4 a_position;
@@ -91,8 +91,8 @@ function SmokeyBackground({
   className = "",
 }: SmokeyBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
+  // Pointer state lives in a ref: as React state it re-ran the WebGL effect on every mouse move.
+  const mouse = useRef({ x: 0, y: 0, on: false });
 
   // Helper to convert hex color to RGB (0-1 range)
   const hexToRgb = (hex: string): [number, number, number] => {
@@ -108,7 +108,7 @@ function SmokeyBackground({
 
     const gl = canvas.getContext("webgl");
     if (!gl) {
-      console.error("WebGL not supported");
+      console.warn("WebGL not supported");
       return;
     }
 
@@ -171,11 +171,16 @@ function SmokeyBackground({
     const [r, g, b] = hexToRgb(color);
     gl.uniform3f(uColorLocation, r, g, b);
 
+    // One loop per mount: it stops when the effect is cleaned up, pauses while off screen and in
+    // hidden tabs, and only resizes the canvas when its size actually changes (resizing every frame
+    // reallocated the drawing buffer each time).
+    let raf = 0, alive = true, onScreen = true;
     const render = () => {
+      raf = 0;
+      if (!alive || !onScreen || document.hidden) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      canvas.width = width;
-      canvas.height = height;
+      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
       gl.viewport(0, 0, width, height);
 
       const currentTime = (Date.now() - startTime) / 1000;
@@ -184,43 +189,49 @@ function SmokeyBackground({
       gl.uniform1f(iTimeLocation, currentTime);
       gl.uniform2f(
         iMouseLocation,
-        isHovering ? mousePosition.x : 0,
-        isHovering ? height - mousePosition.y : 0
+        mouse.current.on ? mouse.current.x : 0,
+        mouse.current.on ? height - mouse.current.y : 0
       );
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      requestAnimationFrame(render);
+      raf = requestAnimationFrame(render);
     };
 
     const handleMouseMove = (event: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      setMousePosition({
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
-      });
+      mouse.current.x = event.clientX - rect.left;
+      mouse.current.y = event.clientY - rect.top;
     };
 
     const handleMouseEnter = () => {
-      setIsHovering(true);
+      mouse.current.on = true;
     };
 
     const handleMouseLeave = () => {
-      setIsHovering(false);
-      setMousePosition({ x: 0, y: 0 });
+      mouse.current.on = false;
+      mouse.current.x = 0;
+      mouse.current.y = 0;
     };
 
     canvas.addEventListener("mousemove", handleMouseMove);
     canvas.addEventListener("mouseenter", handleMouseEnter);
     canvas.addEventListener("mouseleave", handleMouseLeave);
 
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !raf) raf = requestAnimationFrame(render); });
+    io.observe(canvas);
+    const onVis = () => { if (!document.hidden && onScreen && !raf) raf = requestAnimationFrame(render); };
+    document.addEventListener("visibilitychange", onVis);
+    const stop = () => { alive = false; cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener("visibilitychange", onVis); };
+
     render();
 
     return () => {
+      stop();
       canvas.removeEventListener("mousemove", handleMouseMove);
       canvas.removeEventListener("mouseenter", handleMouseEnter);
       canvas.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [isHovering, mousePosition, color]); // Add color to the dependency array
+  }, [color]);
 
   // Get the correct Tailwind CSS class from the map
   const finalBlurClass =
