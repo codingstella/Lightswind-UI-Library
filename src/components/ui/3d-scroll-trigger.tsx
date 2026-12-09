@@ -4,25 +4,13 @@
 import React, {
   useRef,
   useEffect,
-  useState,
   useMemo,
   useContext,
 } from "react";
-import {
-  motion,
-  useAnimationFrame,
-  useInView,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-} from "framer-motion";
-import type { MotionValue } from "framer-motion";
 import { cn } from "@/components/lib/utils";
 
 /* -------------------------
-   Utility: wrap (unchanged)
+   Utility: wrap (backward compatibility)
    ------------------------- */
 export const wrap = (min: number, max: number, v: number) => {
   const rangeSize = max - min;
@@ -30,36 +18,95 @@ export const wrap = (min: number, max: number, v: number) => {
 };
 
 /* -----------------------------------
-   Context to share velocity between rows
+   Context for passive scroll velocity
    ----------------------------------- */
+interface ScrollVelocityContextType {
+  getVelocity: () => number;
+}
+
 const ThreeDScrollTriggerContext =
-  React.createContext<MotionValue<number> | null>(null);
+  React.createContext<ScrollVelocityContextType>({
+    getVelocity: () => 0,
+  });
 
 /* --------------------------
-   Container that provides velocity
+   Container that tracks scroll velocity passively without re-renders
    -------------------------- */
 export function ThreeDScrollTriggerContainer({
   children,
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  const { scrollY } = useScroll();
-  const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, {
-    damping: 50,
-    stiffness: 400,
-  });
+  const targetVelocityRef = useRef(0);
+  const lastScrollY = useRef(0);
+  const lastTime = useRef(0);
+  const decayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
 
-  // map to a bounded factor [-5...5] with smoother behaviour
-  const velocityFactor = useTransform(smoothVelocity, (v) => {
-    const sign = v < 0 ? -1 : 1;
-    const magnitude = Math.min(5, (Math.abs(v) / 1000) * 5);
-    return sign * magnitude;
-  });
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+    lastTime.current = performance.now();
+    // Only track while the rows are near the viewport: reading scrollY in a scroll handler forces
+    // a style and layout flush, which is wasted work while the section is far away.
+    let near = true;
+    const el = boxRef.current;
+    const io = el && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([en]) => {
+          near = en.isIntersecting;
+          if (near) { lastScrollY.current = window.scrollY; lastTime.current = performance.now(); }
+          else targetVelocityRef.current = 0;
+        }, { rootMargin: "300px 0px" })
+      : null;
+    if (io && el) io.observe(el);
+
+    const handleScroll = () => {
+      if (!near) return;
+      const now = performance.now();
+      const dt = now - lastTime.current;
+      if (dt <= 0) return;
+
+      const currentScrollY = window.scrollY;
+      const deltaY = currentScrollY - lastScrollY.current;
+
+      // Calculate instant velocity in px/second (clamped to realistic range [-2500, 2500])
+      const instantVelocity = (deltaY / Math.max(6, dt)) * 1000;
+      targetVelocityRef.current = Math.max(-2500, Math.min(2500, instantVelocity));
+
+      lastScrollY.current = currentScrollY;
+      lastTime.current = now;
+
+      // When active continuous scrolling ceases, decay target velocity to zero
+      if (decayTimeoutRef.current) clearTimeout(decayTimeoutRef.current);
+      decayTimeoutRef.current = setTimeout(() => {
+        targetVelocityRef.current = 0;
+      }, 50);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      io?.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+      if (decayTimeoutRef.current) clearTimeout(decayTimeoutRef.current);
+    };
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({
+      getVelocity: () => targetVelocityRef.current,
+    }),
+    []
+  );
 
   return (
-    <ThreeDScrollTriggerContext.Provider value={velocityFactor}>
-      <div className={cn("relative w-full", className)} {...props}>
+    <ThreeDScrollTriggerContext.Provider value={contextValue}>
+      <div
+        ref={boxRef}
+        className={cn(
+          "relative w-full overflow-hidden [perspective:1200px]",
+          className
+        )}
+        {...props}
+      >
         {children}
       </div>
     </ThreeDScrollTriggerContext.Provider>
@@ -67,171 +114,201 @@ export function ThreeDScrollTriggerContainer({
 }
 
 /* --------------------------
-   Row entry that chooses shared or local velocity
-   -------------------------- */
-export function ThreeDScrollTriggerRow(props: ThreeDScrollTriggerRowProps) {
-  const sharedVelocityFactor = useContext(ThreeDScrollTriggerContext);
-  if (sharedVelocityFactor) {
-    return (
-      <ThreeDScrollTriggerRowImpl
-        {...props}
-        velocityFactor={sharedVelocityFactor}
-      />
-    );
-  }
-  return <ThreeDScrollTriggerRowLocal {...props} />;
-}
-
-/* --------------------------
    Props
    -------------------------- */
-interface ThreeDScrollTriggerRowProps
+export interface ThreeDScrollTriggerRowProps
   extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
-  baseVelocity?: number; // pixels relative multiplier
+  baseVelocity?: number; // Speed multiplier (e.g. 5, 6)
   direction?: 1 | -1;
   resetIntervalMs?: number;
+  tiltEffect?: boolean; // Dynamic 3D card tilt angle during scroll
 }
 
 /* --------------------------
-   Impl with velocity passed in
+   High-FPS GPU-Accelerated 3D Row
    -------------------------- */
-interface ThreeDScrollTriggerRowImplProps extends ThreeDScrollTriggerRowProps {
-  velocityFactor: MotionValue<number>;
-}
-
-function ThreeDScrollTriggerRowImpl({
+export function ThreeDScrollTriggerRow({
   children,
   baseVelocity = 5,
   direction = 1,
+  tiltEffect = true,
   className,
-  velocityFactor,
   ...props
-}: ThreeDScrollTriggerRowImplProps) {
+}: ThreeDScrollTriggerRowProps) {
+  const context = useContext(ThreeDScrollTriggerContext);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [numCopies, setNumCopies] = useState(3);
-  const x = useMotionValue(0);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const singleBlockRef = useRef<HTMLDivElement | null>(null);
 
-  const prevTimeRef = useRef<number | null>(null);
+  const xRef = useRef(0);
   const unitWidthRef = useRef(0);
-  const baseXRef = useRef(0);
+  const smoothVelocityRef = useRef(0);
+  const smoothTiltRef = useRef(0);
+  const isInViewRef = useRef(false);
+  const rafIdRef = useRef<number | null>(null);
+  const startAnimationRef = useRef<(() => void) | null>(null);
 
-  // Memoized children
-  const childrenArray = useMemo(() => React.Children.toArray(children), [children]);
-
-  const BlockContent = useMemo(() => {
-    return (
-      <div className="inline-flex shrink-0" style={{ contain: "paint" }}>
-        {childrenArray}
-      </div>
-    );
-  }, [childrenArray]);
-
-  // Measure block width
+  // Measure single block width with ResizeObserver & sub-pixel precision
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const measure = () => {
+      if (singleBlockRef.current) {
+        const rect = singleBlockRef.current.getBoundingClientRect();
+        unitWidthRef.current = rect.width || singleBlockRef.current.offsetWidth || 0;
+      }
+    };
+    measure();
 
-    const block = container.querySelector(".threed-scroll-trigger-block") as HTMLElement;
-    if (block) {
-      unitWidthRef.current = block.scrollWidth;
-      // keep just enough to cover the viewport + 1
-      const containerWidth = container.offsetWidth;
-      const needed = Math.max(3, Math.ceil(containerWidth / unitWidthRef.current) + 2);
-      setNumCopies(needed);
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && singleBlockRef.current) {
+      ro = new ResizeObserver(measure);
+      ro.observe(singleBlockRef.current);
     }
-  }, [childrenArray]);
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [children]);
 
-  // Optimize: Check if container is in view
-  const isInView = useInView(containerRef, { margin: "20%" });
-
-  // Animation loop
-  useAnimationFrame((time) => {
-    if (!isInView) return;
-
-    if (prevTimeRef.current == null) prevTimeRef.current = time;
-    const dt = Math.max(0, (time - prevTimeRef.current) / 1000);
-    prevTimeRef.current = time;
-
-    const unitWidth = unitWidthRef.current;
-    if (unitWidth <= 0) return;
-
-    const velocity = velocityFactor.get();
-    const speedMultiplier = Math.min(5, Math.abs(velocity));
-    const scrollDirection = velocity >= 0 ? 1 : -1;
-    const currentDirection = direction * scrollDirection;
-
-    const pixelsPerSecond = (unitWidth * baseVelocity) / 100;
-    const moveBy = currentDirection * pixelsPerSecond * (1 + speedMultiplier) * dt;
-
-    const newX = baseXRef.current + moveBy;
-
-    // ✅ FIXED: Proper wrapping in both directions
-    // When moving right (positive newX), wrap back
-    if (newX >= unitWidth) {
-      baseXRef.current = newX % unitWidth;
-    }
-    // When moving left (negative newX), wrap forward
-    else if (newX <= 0) {
-      baseXRef.current = unitWidth + (newX % unitWidth);
-    }
-    else {
-      baseXRef.current = newX;
+  // Viewport intersection observer: completely halt rAF when scrolled away
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      isInViewRef.current = true;
+      return;
     }
 
-    x.set(baseXRef.current);
-  });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const wasInView = isInViewRef.current;
+        isInViewRef.current = entry && entry.isIntersecting;
+        if (isInViewRef.current && !wasInView && startAnimationRef.current) {
+          startAnimationRef.current();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-  const xTransform = useTransform(x, (v) => `translate3d(${-v}px,0,0)`);
+  // Ultra-Smooth Direct-GPU Animation Loop (120 FPS, 0 React re-renders)
+  useEffect(() => {
+    let lastTime = performance.now();
+
+    const animate = (now: number) => {
+      if (!isInViewRef.current) {
+        // Completely halt rAF scheduling when not in view
+        return;
+      }
+
+      // Safe delta time clamped to avoid jumps after tab switch / pause
+      const dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      // 1. Smoothly interpolate velocity using exponential damping (frame-rate independent)
+      const targetVelocity = context?.getVelocity() || 0;
+      const lerpFactor = 1 - Math.exp(-12 * dt);
+      smoothVelocityRef.current += (targetVelocity - smoothVelocityRef.current) * lerpFactor;
+
+      const unitWidth = unitWidthRef.current;
+      if (unitWidth > 0) {
+        // 2. Base cruising speed (~26px/sec per baseVelocity unit)
+        const baseSpeed = Math.abs(baseVelocity) * 26;
+
+        // 3. Dynamic scroll velocity boost
+        const scrollBoost = Math.abs(smoothVelocityRef.current) * 0.45;
+
+        // 4. Direction handling:
+        // When scrolling down (velocity >= 0): row cruises and accelerates in its configured direction
+        // When scrolling up towards top (velocity < 0): row smoothly reverses and accelerates backwards
+        const isScrollingUp = smoothVelocityRef.current < -30;
+        const scrollDirection = isScrollingUp ? -1 : 1;
+        const effectiveDirection = direction * scrollDirection;
+
+        // 5. Compute net frame movement
+        const currentSpeed = effectiveDirection * (baseSpeed + scrollBoost);
+        const moveDelta = currentSpeed * dt;
+        xRef.current += moveDelta;
+
+        // 6. Seamless continuous modulo wrapping (works flawlessly for positive and negative values)
+        xRef.current = ((xRef.current % unitWidth) + unitWidth) % unitWidth;
+
+        // 7. Dynamic 3D card tilt angle (reacts smoothly to scroll velocity & direction)
+        let tiltTransform = "";
+        if (tiltEffect) {
+          const targetTilt = Math.max(-4.5, Math.min(4.5, (currentSpeed / 200) * 1.8));
+          const tiltLerp = 1 - Math.exp(-14 * dt);
+          smoothTiltRef.current += (targetTilt - smoothTiltRef.current) * tiltLerp;
+          tiltTransform = ` skewX(${-smoothTiltRef.current}deg)`;
+        }
+
+        // 8. Direct hardware-accelerated transform on GPU compositor
+        if (trackRef.current) {
+          trackRef.current.style.transform = `translate3d(${-xRef.current}px, 0, 0)${tiltTransform}`;
+        }
+      }
+
+      rafIdRef.current = requestAnimationFrame(animate);
+    };
+
+    startAnimationRef.current = () => {
+      lastTime = performance.now();
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = requestAnimationFrame(animate);
+    };
+
+    if (isInViewRef.current) {
+      startAnimationRef.current();
+    }
+
+    return () => {
+      startAnimationRef.current = null;
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+    };
+  }, [baseVelocity, direction, tiltEffect, context]);
+
+  const childrenArray = useMemo(
+    () => React.Children.toArray(children),
+    [children]
+  );
 
   return (
     <div
       ref={containerRef}
-      className={cn("w-full overflow-hidden whitespace-nowrap", className)}
+      className={cn(
+        "w-full overflow-hidden whitespace-nowrap [perspective:1200px]",
+        className
+      )}
       {...props}
     >
-      <motion.div
-        className="inline-flex will-change-transform transform-gpu"
-        style={{ transform: xTransform }}
+      <div
+        ref={trackRef}
+        className="inline-flex will-change-transform transform-gpu select-none"
+        style={{
+          transform: "translate3d(0, 0, 0)",
+          contain: "layout paint",
+        }}
       >
-        {Array.from({ length: numCopies }).map((_, i) => (
-          <div
-            key={i}
-            className={cn(
-              "inline-flex shrink-0",
-              i === 0 ? "threed-scroll-trigger-block" : ""
-            )}
-          >
-            {BlockContent}
-          </div>
-        ))}
-      </motion.div>
+        {/* Set 1: Measured Reference Block */}
+        <div ref={singleBlockRef} className="inline-flex shrink-0">
+          {childrenArray}
+        </div>
+        {/* Set 2: Seamless Clone */}
+        <div className="inline-flex shrink-0" aria-hidden="true">
+          {childrenArray}
+        </div>
+        {/* Set 3: Seamless Clone */}
+        <div className="inline-flex shrink-0" aria-hidden="true">
+          {childrenArray}
+        </div>
+        {/* Set 4: Seamless Clone for ultra-wide displays */}
+        <div className="inline-flex shrink-0" aria-hidden="true">
+          {childrenArray}
+        </div>
+      </div>
     </div>
-  );
-}
-
-
-/* --------------------------
-   Local row (if no shared velocity)
-   -------------------------- */
-function ThreeDScrollTriggerRowLocal(props: ThreeDScrollTriggerRowProps) {
-  const { scrollY } = useScroll();
-  const localVelocity = useVelocity(scrollY);
-  const localSmoothVelocity = useSpring(localVelocity, {
-    damping: 50,
-    stiffness: 400,
-  });
-  const localVelocityFactor = useTransform(localSmoothVelocity, (v) => {
-    const sign = v < 0 ? -1 : 1;
-    const magnitude = Math.min(5, (Math.abs(v) / 1000) * 5);
-    return sign * magnitude;
-  });
-
-  return (
-    <ThreeDScrollTriggerRowImpl
-      {...props}
-      velocityFactor={localVelocityFactor}
-    />
   );
 }
 

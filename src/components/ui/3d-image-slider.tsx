@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 
 const DEFAULT_DATA = [
   "https://images.unsplash.com/photo-1540968221243-29f5d70540bf?w=800&auto=format&fit=crop&q=60",
@@ -51,6 +51,8 @@ export default function ImageSlider3D({
   withMask = true,
 }: Slider3DProps) {
   const n = images.length;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { margin: "200px" });
   const prefersReducedMotion = useReducedMotion();
   const animationDuration = prefersReducedMotion ? duration * 4 : duration;
 
@@ -67,6 +69,7 @@ export default function ImageSlider3D({
 
   return (
     <div
+      ref={containerRef}
       className={`grid w-full h-full min-h-[500px] overflow-hidden place-items-center ${containerClassName}`}
       style={{
         perspective: perspective,
@@ -74,13 +77,11 @@ export default function ImageSlider3D({
       }}
     >
       <motion.div
-        className="grid place-self-center pointer-events-auto"
+        className="grid place-self-center pointer-events-auto will-change-transform"
         style={{
           transformStyle: "preserve-3d",
         }}
-        animate={{
-          rotateY: rotationValues,
-        }}
+        animate={isInView ? { rotateY: rotationValues } : false}
         transition={{
           duration: animationDuration,
           ease: "linear",
@@ -92,6 +93,8 @@ export default function ImageSlider3D({
             key={i}
             src={src}
             alt={`Slide ${i}`}
+            loading="lazy"
+            decoding="async"
             className={`col-start-1 row-start-1 object-cover rounded-[1.5em] ${imageClassName}`}
             style={{
               width: cardWidth,

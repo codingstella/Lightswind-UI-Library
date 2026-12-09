@@ -6,7 +6,7 @@ import * as React from "react";
 export type ToastActionElement = React.ReactElement;
 
 // Define toast types for visual distinction
-export type ToastType = "default" | "destructive" | "success" | "warning" | "info";
+export type ToastType = "default" | "destructive" | "success" | "warning" | "info" | "loading";
 
 // Main Toast interface
 export interface ToastItem {
@@ -16,7 +16,9 @@ export interface ToastItem {
   action?: ToastActionElement;
   type?: ToastType;
   duration?: number;
-  variant?: "default" | "destructive" | "success" | "warning" | "info";
+  variant?: "default" | "destructive" | "success" | "warning" | "info" | "loading";
+  icon?: React.ReactNode;
+  avatar?: string;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
 }
@@ -210,10 +212,70 @@ function toast(props: ToastOptions) {
 
 // Convenience functions for different toast types
 toast.default = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "default" });
-toast.destructive = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "destructive" });
+toast.destructive = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "destructive", variant: "destructive" });
 toast.success = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "success", variant: "success" });
-toast.warning = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "warning" });
-toast.info = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "info" });
+toast.warning = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "warning", variant: "warning" });
+toast.info = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "info", variant: "info" });
+toast.loading = (props: Omit<ToastOptions, "type">) => toast({ ...props, type: "loading", variant: "loading", duration: Infinity });
+
+toast.promise = <T,>(
+  promise: Promise<T>,
+  msgs: {
+    loading: ToastOptions | string;
+    success: ((data: T) => ToastOptions | string) | ToastOptions | string;
+    error: ((err: any) => ToastOptions | string) | ToastOptions | string;
+  }
+) => {
+  const loadingProps: ToastOptions =
+    typeof msgs.loading === "string" ? { title: msgs.loading } : msgs.loading;
+
+  const handle = toast({
+    ...loadingProps,
+    type: "loading",
+    variant: "loading",
+    duration: Infinity,
+  });
+
+  promise
+    .then((data) => {
+      const succProps: ToastOptions =
+        typeof msgs.success === "function"
+          ? typeof msgs.success(data) === "string"
+            ? { title: msgs.success(data) as string }
+            : (msgs.success(data) as ToastOptions)
+          : typeof msgs.success === "string"
+          ? { title: msgs.success }
+          : msgs.success;
+
+      handle.update({
+        ...succProps,
+        type: "success",
+        variant: "success",
+        duration: succProps.duration || 4000,
+      });
+      setTimeout(() => handle.dismiss(), succProps.duration || 4000);
+    })
+    .catch((err) => {
+      const errProps: ToastOptions =
+        typeof msgs.error === "function"
+          ? typeof msgs.error(err) === "string"
+            ? { title: msgs.error(err) as string }
+            : (msgs.error(err) as ToastOptions)
+          : typeof msgs.error === "string"
+          ? { title: msgs.error }
+          : msgs.error;
+
+      handle.update({
+        ...errProps,
+        type: "destructive",
+        variant: "destructive",
+        duration: errProps.duration || 5000,
+      });
+      setTimeout(() => handle.dismiss(), errProps.duration || 5000);
+    });
+
+  return promise;
+};
 
 // Hook for consuming toasts
 function useToast() {

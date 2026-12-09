@@ -183,7 +183,7 @@ const NebulaFlow: React.FC<NebulaFlowProps> = ({
 
     const gl = canvas.getContext("webgl");
     if (!gl) {
-      console.error("WebGL not supported");
+      console.warn("WebGL not supported");
       return;
     }
 

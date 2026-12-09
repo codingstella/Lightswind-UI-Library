@@ -4,7 +4,7 @@ import * as React from "react";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { twMerge } from "tailwind-merge";
-import { clsx, type ClassValue } from "clsx";
+import { clsx } from "clsx";
 
 // Re-implementing the 'cn' utility function directly for self-containment
 function cn(...inputs: any[]) {
@@ -178,7 +178,7 @@ export function SidebarHeader({
       )}
       {...props}
     >
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {expanded && (
           <motion.div
             initial={{ opacity: 0, x: -10 }}

@@ -111,6 +111,8 @@ export default function ImageTrailEffect({
           ref={imageRefs.current[i]}
           src={src}
           alt={`trail-${i}`}
+          loading="lazy"
+          decoding="async"
           data-index={i}
           data-status="inactive"
           className={cn(

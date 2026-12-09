@@ -129,13 +129,14 @@ const ScrollList = <T,>({
             // !!! IMPORTANT CHANGE HERE !!!
             // Use a fixed width Tailwind class, e.g., 'w-96' (384px) or 'w-[350px]' for a custom pixel value.
             // Using 'w-full' will make them take the full width of the parent, which is 'w-full' from scroll-list__wrp.
-            className="scroll-list__item mx-auto max-w-3xl" // Example: fixed width of 384px. Adjust as needed.
+            className="scroll-list__item mx-auto max-w-3xl py-2" // Added py-2 padding for spacing
             variants={itemVariants} // Apply defined animation variants
             initial="hidden" // Initial animation state
             animate={variant} // Animate to this variant based on scroll position
             // Set the height of each individual item.
             style={{
               height: itemHeight ? `${itemHeight}px` : "auto",
+              boxSizing: "border-box", // Ensure padding is included in height calculations
             }}
           >
             {renderItem(item, index)}

@@ -170,7 +170,7 @@ const SheetOverlay = React.forwardRef<
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
       className={cn(
-        "fixed inset-0 z-50 bg-black/80",
+        "fixed inset-0 z-50 bg-black/40 backdrop-blur-[6px] dark:bg-black/60",
         className
       )}
       onClick={() => setOpen(false)}
@@ -288,18 +288,18 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
                         "center right"
               }}
               className={cn(
-                "fixed z-50 gap-4 bg-background p-6 shadow-lg pt-10",
-                side === "top" && "inset-x-0 top-0 border-b  border-gray-200 dark:border-gray-800/40",
-                side === "bottom" && "inset-x-0 bottom-0 border-t border-gray-200 dark:border-gray-800/40 ",
-                side === "left" && "inset-y-0 left-0 h-full w-3/4 border-r border-gray-200 dark:border-gray-800/40  sm:max-w-sm",
-                side === "right" && "inset-y-0 right-0 h-full w-3/4 border-l border-gray-200 dark:border-gray-800/40  sm:max-w-sm",
+                "fixed z-50 gap-4 bg-white/90 dark:bg-zinc-950/85 backdrop-blur-2xl backdrop-saturate-150 p-6 pt-10 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]",
+                side === "top" && "inset-x-0 top-0 rounded-b-[24px] border-b border-black/10 dark:border-white/10",
+                side === "bottom" && "inset-x-0 bottom-0 rounded-t-[24px] border-t border-black/10 dark:border-white/10",
+                side === "left" && "inset-y-0 left-0 h-full w-3/4 border-r border-black/10 dark:border-white/10 sm:max-w-sm",
+                side === "right" && "inset-y-0 right-0 h-full w-3/4 border-l border-black/10 dark:border-white/10 sm:max-w-sm",
                 className
               )}
               data-lenis-prevent
               {...restProps}
             >
               {children}
-              <SheetClose className="absolute right-4 top-11 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
+              <SheetClose className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-zinc-500 transition-colors hover:bg-black/[0.05] hover:text-zinc-900 dark:hover:bg-white/[0.08] dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 disabled:pointer-events-none">
                 <X className="h-4 w-4" />
                 <span className="sr-only">Close</span>
               </SheetClose>

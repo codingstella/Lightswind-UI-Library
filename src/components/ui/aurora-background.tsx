@@ -1,67 +1,56 @@
 "use client";
-import { cn } from "@/components/lib/utils";
-import React, { ReactNode } from "react";
 
-interface AuroraBackgroundProps extends React.HTMLProps<HTMLDivElement> {
+import React, { ReactNode } from "react";
+import { motion } from "framer-motion";
+import { cn } from "@/components/lib/utils";
+
+export interface AuroraBackgroundProps extends React.HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   showRadialGradient?: boolean;
 }
 
-export const AuroraBackground = ({
+export const AuroraBackground: React.FC<AuroraBackgroundProps> = ({
   className,
   children,
   showRadialGradient = true,
-  ...props
-}: AuroraBackgroundProps) => {
+  ...rest
+}) => {
   return (
-    <main>
+    <div
+      className={cn(
+        "relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-zinc-50 text-zinc-950 transition-colors dark:bg-zinc-950 dark:text-white",
+        className
+      )}
+      {...rest}
+    >
       <div
-        // Using cn for concatenation of classes. The static part is a single string.
+        aria-hidden="true"
         className={cn(
-          "transition-bg relative flex mx-auto h-[100vh] flex-col items-center justify-center bg-zinc-50 text-slate-950 dark:bg-zinc-900",
-          className
+          "pointer-events-none absolute inset-0 overflow-hidden",
+          showRadialGradient &&
+            "[mask-image:radial-gradient(ellipse_85%_70%_at_70%_10%,#000_25%,transparent_80%)]"
         )}
-        {...props}
       >
-        <div
-          className="absolute inset-0 overflow-hidden"
-          style={
-            {
-              // String concatenation for CSS variable values
-              "--aurora":
-                "repeating-linear-gradient(100deg,#3b82f6_10%,#a5b4fc_15%,#93c5fd_20%,#ddd6fe_25%,#60a5fa_30%)",
-              "--dark-gradient":
-                "repeating-linear-gradient(100deg,#000_0%,#000_7%,transparent_10%,transparent_12%,#000_16%)",
-              "--white-gradient":
-                "repeating-linear-gradient(100deg,#fff_0%,#fff_7%,transparent_10%,transparent_12%,#fff_16%)",
+        <motion.div
+          animate={{
+            x: ["-6%", "6%", "-6%"],
+            y: ["-4%", "5%", "-4%"],
+            rotate: [0, 6, 0],
+          }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -left-1/4 -top-1/3 h-[140%] w-[150%] opacity-45 blur-3xl dark:opacity-35"
+          style={{
+            background:
+              "radial-gradient(circle at 28% 32%, rgba(56, 189, 248, 0.55), transparent 46%), radial-gradient(circle at 72% 26%, rgba(99, 102, 241, 0.45), transparent 48%), radial-gradient(circle at 52% 68%, rgba(16, 185, 129, 0.35), transparent 52%)",
+          }}
+        />
+      </div>
 
-              "--blue-300": "#7dd3fc", // Soft Sky Blue
-              "--blue-400": "#38bdf8", // Mild Blue
-              "--blue-500": "#0ea5e9", // Calm Professional Blue
-              "--indigo-300": "#c4b5fd", // Soft Lavender Indigo
-              "--violet-200": "#e9d5ff", // Gentle Violet
-              "--green-300": "#6ee7b7", // Soft Mint Green
-              "--pink-300": "#f9a8d4", // Mild Pink
-              "--gray-300": "#d1d5db", // Soft Gray for Text
-              "--black": "#000000", // Background
-              "--white": "#ffffff", // Text or Highlights
-              "--transparent": "transparent",
-            } as React.CSSProperties
-          }
-        >
-          <div
-            className={cn(
-              // The main complex string for className, now as a single literal
-              "after:animate-aurora pointer-events-none absolute -inset-[10px] [background-image:var(--white-gradient),var(--aurora)] [background-size:300%,_200%] [background-position:50%_50%,50%_50%] opacity-50 blur-[10px] invert filter will-change-transform [--aurora:repeating-linear-gradient(100deg,var(--blue-500)_10%,var(--indigo-300)_15%,var(--blue-300)_20%,var(--violet-200)_25%,var(--blue-400)_30%)] [--dark-gradient:repeating-linear-gradient(100deg,var(--black)_0%,var(--black)_7%,var(--transparent)_10%,var(--transparent)_12%,var(--black)_16%)] [--white-gradient:repeating-linear-gradient(100deg,var(--white)_0%,var(--white)_7%,var(--transparent)_10%,var(--transparent)_12%,var(--white)_16%)] after:absolute after:inset-0 after:[background-image:var(--white-gradient),var(--aurora)] after:[background-size:200%,_100%] after:[background-attachment:fixed] after:mix-blend-difference after:content-[\"\"] dark:[background-image:var(--dark-gradient),var(--aurora)] dark:invert-0 after:dark:[background-image:var(--dark-gradient),var(--aurora)]",
-              // Conditional class applied using ternary for string or empty string
-              showRadialGradient
-                ? "[mask-image:radial-gradient(ellipse_at_100%_0%,black_10%,var(--transparent)_70%)]"
-                : ""
-            )}
-          ></div>
-        </div>
+      <div className="relative z-10 flex w-full flex-col items-center justify-center">
         {children}
       </div>
-    </main>
+    </div>
   );
 };
+
+export default AuroraBackground;

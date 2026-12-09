@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { cn } from "@/components/lib/utils";
 
 export interface AuroraTextEffectProps {
@@ -50,6 +50,23 @@ export function AuroraTextEffect({
     fourth: 13,
   },
 }: AuroraTextEffectProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isInView, setIsInView] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { rootMargin: "250px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   // Define keyframes as a style object
   const keyframes = `
     @keyframes aurora-1 {
@@ -85,8 +102,11 @@ export function AuroraTextEffect({
     }
   `;
 
+  const playState = isInView ? "running" : "paused";
+
   return (
     <div
+      ref={containerRef}
       className={cn(
         // Updated to support light and dark modes
         "bg-white dark:bg-black flex items-center justify-center overflow-hidden",
@@ -121,6 +141,7 @@ export function AuroraTextEffect({
                 animationTimingFunction: "ease-in-out, ease-in-out",
                 animationIterationCount: "infinite, infinite",
                 animationDirection: "normal, alternate",
+                animationPlayState: `${playState}, ${playState}`,
               }}
             />
 
@@ -137,6 +158,7 @@ export function AuroraTextEffect({
                 animationTimingFunction: "ease-in-out, ease-in-out",
                 animationIterationCount: "infinite, infinite",
                 animationDirection: "normal, alternate",
+                animationPlayState: `${playState}, ${playState}`,
               }}
             />
 
@@ -153,6 +175,7 @@ export function AuroraTextEffect({
                 animationTimingFunction: "ease-in-out, ease-in-out",
                 animationIterationCount: "infinite, infinite",
                 animationDirection: "normal, alternate",
+                animationPlayState: `${playState}, ${playState}`,
               }}
             />
 
@@ -169,6 +192,7 @@ export function AuroraTextEffect({
                 animationTimingFunction: "ease-in-out, ease-in-out",
                 animationIterationCount: "infinite, infinite",
                 animationDirection: "normal, alternate",
+                animationPlayState: `${playState}, ${playState}`,
               }}
             />
           </div>

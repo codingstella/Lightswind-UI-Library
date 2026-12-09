@@ -28,7 +28,7 @@ const StripesBackground: React.FC<StripesBackgroundProps> = ({
   return (
     <div
       className={clsx(
-        "pointer-events-none z-10",
+        "pointer-events-none z-0",
         "bg-[repeating-linear-gradient(45deg,_#00000066_0px,_#00000066_1px,_transparent_1px,_transparent_6px)]",
         "dark:bg-[repeating-linear-gradient(45deg,_#ffffff66_0px,_#ffffff66_1px,_transparent_1px,_transparent_6px)]",
         positionStyles[position],

@@ -2,7 +2,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/components/lib/utils";
 import { X } from "lucide-react";
-import { motion, AnimatePresence, HTMLMotionProps } from "framer-motion"; // Import HTMLMotionProps
+import { motion, AnimatePresence } from "framer-motion"; // Import HTMLMotionProps
 
 interface DrawerContextValue {
   open: boolean;
@@ -191,7 +191,7 @@ const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/40 backdrop-blur-[6px] dark:bg-black/60"
               onClick={() => setOpen(false)}
               aria-hidden="true"
             />
@@ -209,7 +209,7 @@ const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(
               }}
               style={{ transformOrigin: sideOrigins[side] }}
               className={cn(
-                "relative z-50 bg-background shadow-2xl outline-none border-border/50",
+                "relative z-50 bg-white/90 dark:bg-zinc-950/85 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] outline-none border-black/10 dark:border-white/10",
                 (side === "top" || side === "bottom") && "w-full rounded-t-3xl border-t max-h-[90vh] overflow-y-auto",
                 (side === "left") && "h-full w-3/4 max-w-sm border-r rounded-r-3xl overflow-y-auto",
                 (side === "right") && "h-full w-3/4 max-w-sm border-l rounded-l-3xl overflow-y-auto",
@@ -226,14 +226,12 @@ const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(
               }, {})}
             >
               {(side === "bottom" || side === "top") && (
-                <div className="mx-auto my-2 h-1.5 w-16 rounded-full bg-muted" />
+                <div className="mx-auto my-2.5 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" />
               )}
               {children}
               <button
                 onClick={() => setOpen(false)}
-                className="absolute right-4 top-6 rounded-sm opacity-70 
-                ring-offset-background transition-opacity hover:opacity-100 
-                focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
+                className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-full text-zinc-500 transition-colors hover:bg-black/[0.05] hover:text-zinc-900 dark:hover:bg-white/[0.08] dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/70 disabled:pointer-events-none"
                 aria-label="Close drawer"
               >
                 <X className="h-4 w-4 lg:h-8 lg:w-8 z-999" />

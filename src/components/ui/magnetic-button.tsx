@@ -77,7 +77,7 @@ export function MagneticButton({
     outline:
       "border-2 border-foreground text-foreground hover:bg-foreground/5",
     ghost:
-      "text-foreground hover:bg-foreground/8",
+      "text-foreground hover:bg-foreground/[0.08]",
     dark:
       "bg-foreground text-background shadow-lg",
   };

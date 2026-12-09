@@ -101,7 +101,7 @@ function useRaisedShadow(value: ReturnType<typeof useMotionValue>) {
 
   useEffect(() => {
     let isActive = false;
-    value.onChange((latest) => {
+    return value.on("change", (latest) => {
       const wasActive = isActive;
       if (latest !== 0) {
         isActive = true;
@@ -115,7 +115,7 @@ function useRaisedShadow(value: ReturnType<typeof useMotionValue>) {
         }
       }
     });
-  }, [value]);
+  }, [value, boxShadow]);
 
   return boxShadow;
 }
