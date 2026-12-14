@@ -435,8 +435,8 @@ Free components are licensed under the **MIT License** — see [LICENSE](./LICEN
 
 <a href="https://lightswind.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/lightswind-wordmark-white.svg" />
-    <img src="./.github/assets/lightswind-wordmark-ink.svg" alt="Lightswind" height="40" />
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/lightswind-wordmark-metallic-dark.svg" />
+    <img src="./.github/assets/lightswind-wordmark-metallic-light.svg" alt="Lightswind" height="40" />
   </picture>
 </a>
 
