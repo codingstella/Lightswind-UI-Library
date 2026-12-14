@@ -444,7 +444,7 @@ Free components are licensed under the **MIT License** — see [LICENSE](./LICEN
 <br/>
 
 **React components that feel alive.**<br/>
-Built by [CodingStella](https://codingstella.com).
+Built by [CodingStella](https://codingstella.com) and [theSpider.dev](https://x.com/thespiderdev).
 
 [![Website](https://img.shields.io/badge/Website-lightswind.com-0b0c0f?style=flat-square)](https://lightswind.com)
 [![npm](https://img.shields.io/badge/npm-lightswind-0b0c0f?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/lightswind)
