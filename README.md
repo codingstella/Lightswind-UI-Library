@@ -1,44 +1,48 @@
-
 <div align="center">
 
-<br/>
-
-<img src="https://lightswind.com/favicon.png" alt="Lightswind UI" width="100" />
-
-<br/>
-<br/>
-
-# Lightswind UI
-
-**The world's first AI-native, CLI-first component library for React.**  
-160+ animated, accessible, production-ready components — delivered as raw source code, owned by you forever.
+<a href="https://lightswind.com">
+  <img src="./.github/assets/lightswind-banner.png" alt="Lightswind — React components that feel alive" width="100%" />
+</a>
 
 <br/>
+<br/>
 
-[![npm version](https://img.shields.io/npm/v/lightswind?style=flat-square&label=npm&color=0ea5e9)](https://www.npmjs.com/package/lightswind)
-[![npm downloads](https://img.shields.io/npm/dm/lightswind?style=flat-square&label=downloads&color=10b981)](https://www.npmjs.com/package/lightswind)
-[![GitHub stars](https://img.shields.io/github/stars/codingstella/Lightswind-UI-Library?style=flat-square&label=stars&color=f59e0b)](https://github.com/codingstella/Lightswind-UI-Library)
-[![License](https://img.shields.io/github/license/codingstella/Lightswind-UI-Library?style=flat-square&color=8b5cf6)](./LICENSE)
+**Animated components, blocks and templates for React and Tailwind CSS.**<br/>
+230+ free components, 120+ Pro components and 550+ production blocks, delivered as source code you own.
 
 <br/>
 
-[Documentation](https://lightswind.com/components/introduction) · [Component Library](https://lightswind.com/components) · [Pro License](https://lightswind.com/pricing) · [MCP Server](https://lightswind.com/components/mcp-server) · [Changelog](https://lightswind.com/changelog)
+[![npm version](https://img.shields.io/npm/v/lightswind?style=flat-square&label=npm&color=0b0c0f)](https://www.npmjs.com/package/lightswind)
+[![npm downloads](https://img.shields.io/npm/dm/lightswind?style=flat-square&label=downloads&color=0b0c0f)](https://www.npmjs.com/package/lightswind)
+[![GitHub stars](https://img.shields.io/github/stars/codingstella/Lightswind-UI-Library?style=flat-square&label=stars&color=0b0c0f)](https://github.com/codingstella/Lightswind-UI-Library)
+[![License](https://img.shields.io/github/license/codingstella/Lightswind-UI-Library?style=flat-square&color=0b0c0f)](./LICENSE)
 
-<br/>
-
----
+[Website](https://lightswind.com) · [Docs](https://lightswind.com/components/installation) · [Components](https://lightswind.com/components) · [Blocks](https://lightswind.com/blocks) · [Templates](https://lightswind.com/templates) · [Pricing](https://lightswind.com/pricing) · [Changelog](https://lightswind.com/changelog)
 
 </div>
 
+<br/>
+
 ## What is Lightswind UI?
 
-Lightswind UI is a **source-code component library** built on the same philosophy pioneered by shadcn/ui — components live inside *your* project, not a runtime dependency. You install them with a single CLI command, own them completely, and customize them freely.
+Lightswind UI is a **source-code component library** in the spirit of shadcn/ui: components live inside *your* project, not behind a runtime dependency. Install them with one CLI command, own them completely, and change anything.
 
-What sets Lightswind UI apart is its **AI-native delivery layer** — the industry's first MCP (Model Context Protocol) server for a component library, letting AI coding agents like Cursor, Claude, and GitHub Copilot browse, fetch, and install components autonomously inside your codebase.
+It is built for motion: 3D and WebGL effects, animated backgrounds, text and cursor effects, liquid-glass UI, AI chat and prompt components, and ready-made landing page and dashboard sections. An **MCP server** lets AI coding agents like Claude, Cursor and GitHub Copilot search, read and install components for you.
 
 ```bash
 npx lightswind@latest init
 ```
+
+<br/>
+
+## What's inside
+
+| | Count | Where |
+|---|---:|---|
+| Free components (MIT) | 230+ | [lightswind.com/components](https://lightswind.com/components) |
+| Pro components | 120+ | [lightswind.com/components](https://lightswind.com/components) |
+| Production blocks (animated + professional) | 550+ | [lightswind.com/blocks](https://lightswind.com/blocks) |
+| Full-stack SaaS templates | — | [lightswind.com/templates](https://lightswind.com/templates) |
 
 <br/>
 
@@ -48,10 +52,10 @@ npx lightswind@latest init
 |---|:---:|:---:|:---:|:---:|
 | Copy-paste source ownership | ✅ | ✅ | ❌ | ❌ |
 | Smart CLI delivery | ✅ | ✅ | ❌ | ❌ |
-| MCP Server support | ✅ | ✅ | ✅ | ✅ |
+| MCP server for AI agents | ✅ | ✅ | ❌ | ❌ |
 | Pro CLI & authenticated delivery | ✅ | ❌ | ❌ | ❌ |
 | 3D & WebGL shader components | ✅ | ❌ | ❌ | ❌ |
-| Integrated Framer Motion & GSAP animations | ✅ | ❌ | ❌ | ❌ |
+| Built-in Framer Motion & GSAP animations | ✅ | ❌ | ❌ | ❌ |
 | Zero runtime vendor lock-in | ✅ | ✅ | ❌ | ❌ |
 
 <br/>
@@ -65,45 +69,45 @@ npx lightswind@latest init
 - **Node.js** 18+
 - **React** 18 or 19
 - **Tailwind CSS** v3 or v4
-- A **Next.js**, **Vite**, **Remix**, or **CRA** project
+- A **Next.js** (App or Pages Router), **Vite**, **Remix** or **CRA** project
 
 <br/>
 
 ### 1 — Initialize
 
-Run this from the root of your project. The CLI detects your framework (Next.js, Vite, CRA), locates your `components` folder, installs shared utilities, and registers the Tailwind plugin automatically.
+Run this from the root of your project. The CLI detects your framework, finds your `components` folder, installs shared utilities and registers the Tailwind plugin.
 
 ```bash
 npx lightswind@latest init
 ```
 
-During setup, you'll be prompted to select a **color theme**:
+During setup you pick a **color theme** (change it later with `npx lightswind theme`):
 
-| Theme | Preview |
+| Theme | Accent |
 |---|---|
-| `default` | Classic Blue — clean & minimal |
-| `deep-ocean` | Midnight Blue — dark & immersive |
-| `crimson` | Deep Red — bold & powerful |
-| `emerald` | Forest Green — fresh & vibrant |
-| `amber` | Warm Gold — elegant & energetic |
-| `amethyst` | Soft Purple — modern & creative |
-| `mono` | Pure Grayscale — ultra-clean |
+| Default | Classic blue |
+| Deep Ocean | Sky blue |
+| Crimson | Deep red |
+| Emerald | Green |
+| Amber | Warm gold |
+| Amethyst | Soft purple |
+| Monospace | Pure grayscale |
 
 <br/>
 
-### 2 — Add a Component
+### 2 — Add a component
 
 ```bash
-npx lightswind add globe
-npx lightswind add border-beam
-npx lightswind add toast
+npx lightswind@latest add globe
+npx lightswind@latest add border-beam
+npx lightswind@latest add toast
 ```
 
-The CLI resolves prerequisites automatically. If `toast` requires `progress`, both are installed. No manual dependency management.
+The CLI resolves prerequisites for you: if `toast` needs `progress`, both are installed.
 
 <br/>
 
-### 3 — Import & Use
+### 3 — Import & use
 
 ```tsx
 // Component code is installed in your local project directory
@@ -118,7 +122,7 @@ export default function HeroSection() {
 }
 ```
 
-> **Note:** Never import directly from `"lightswind"`. All components live in your local `components/lightswind/` directory — you own and control the code.
+> **Note:** Never import components from `"lightswind"`. They live in your local `components/lightswind/` folder: you own and control the code.
 
 <br/>
 
@@ -127,32 +131,37 @@ export default function HeroSection() {
 ## CLI Reference
 
 ```bash
-# Initialize a new project
+# Initialize a project (add --animated or --professional to limit the set)
 npx lightswind@latest init
 
 # Add a single component
-npx lightswind add [component-name]
+npx lightswind@latest add <component-name>
 
-# Add all components in a category
-npx lightswind add --category background
+# Add every component in a category
+npx lightswind@latest add --category background
+
+# Add a block (Pro blocks need a license key)
+npx lightswind@latest add-block <block-name>
 
 # List all available components
-npx lightswind list
+npx lightswind@latest list
 
-# Authenticate with a Pro License Key
-npx lightswind auth login sk_pro_YOUR_KEY
+# Change the color theme
+npx lightswind@latest theme
 
-# Check auth status
-npx lightswind auth status
+# Turn the global 3D effect on or off
+npx lightswind@latest effect3d on
 
-# Revoke local credentials
-npx lightswind auth logout
+# Write Cursor rules for Lightswind into your project
+npx lightswind@latest init-cursor
 
-# Start the MCP server
-npx lightswind mcp
+# Sign in with a Pro license key / sign out
+npx lightswind@latest auth login --key=<YOUR_KEY>
+npx lightswind@latest auth logout
 
-# Auto-configure MCP in Cursor / Claude Desktop
-npx lightswind mcp init
+# Start the local MCP server / configure it in your editor
+npx lightswind@latest mcp
+npx lightswind@latest mcp init
 ```
 
 <br/>
@@ -161,32 +170,32 @@ npx lightswind mcp init
 
 ## Pro License
 
-Lightswind Pro unlocks **exclusive premium components**, advanced page template blocks, and CLI + MCP authenticated delivery.
+Lightswind Pro unlocks **premium components**, **Pro page blocks** and authenticated delivery through the CLI and MCP server. See [lightswind.com/pricing](https://lightswind.com/pricing).
 
 ### Authenticate your CLI
 
-Get your license key from the [Lightswind Dashboard](https://lightswind.com/setting/license), then run:
+Get your license key from the [Lightswind dashboard](https://lightswind.com/setting/license), then run:
 
 ```bash
-npx lightswind auth login sk_pro_YOUR_LICENSE_KEY
+npx lightswind@latest auth login --key=<YOUR_KEY>
 ```
 
-Credentials are stored securely in `~/.lightswindrc`. Once authenticated, all Pro content is accessible via the same `add` command:
+Credentials are stored in `~/.lightswindrc`. Once signed in, Pro content installs with the same commands:
 
 ```bash
-npx lightswind add iphone16-pro
-npx lightswind add-block saas-hero
+npx lightswind@latest add iphone16-pro
+npx lightswind@latest add-block saas-hero
 ```
 
-### Environment Variable (CI/CD)
+### Environment variable (CI/CD)
 
 ```env
-LIGHTSWIND_LICENSE_KEY=sk_pro_YOUR_LICENSE_KEY
+LIGHTSWIND_LICENSE_KEY=<YOUR_KEY>
 ```
 
-### Team Access
+### Team access
 
-A single Pro key can be shared across your entire development team. Each team member authenticates locally using the same key.
+One Pro key can be shared across your development team. Each member signs in locally with the same key.
 
 <br/>
 
@@ -194,28 +203,38 @@ A single Pro key can be shared across your entire development team. Each team me
 
 ## AI Agent Integration — MCP Server
 
-Lightswind UI is the **only component library in the world** with a native Model Context Protocol (MCP) server. Once connected, your AI coding assistant can:
+Lightswind UI ships a native Model Context Protocol (MCP) server. Once connected, your AI coding assistant can:
 
-- 🔎 **Search** all 160+ components by keyword or category
-- 📖 **Read** full component documentation and usage examples
-- ⬇️ **Install** components directly into your codebase
-- 🧩 **Fetch** Pro blocks and templates (with license key)
+- 🔎 **Search** every component by keyword or category
+- 📖 **Read** component docs and usage examples
+- ⬇️ **Install** components straight into your codebase
+- 🧩 **Fetch** Pro blocks and templates (with a license key)
 
-### Automatic Setup *(Recommended)*
+### Hosted server (no install, no key)
 
-```bash
-npx lightswind mcp init
+Point any MCP client that supports Streamable HTTP at:
+
+```
+https://lightswind.com/api/mcp
 ```
 
-This command auto-detects your editor and writes the correct config file.
+Every component's docs are also available as Markdown at `https://lightswind.com/components/<id>.md`, and the full catalogue at [lightswind.com/llms.txt](https://lightswind.com/llms.txt).
+
+### Local server — automatic setup *(recommended)*
+
+```bash
+npx lightswind@latest mcp init
+```
+
+This detects your editor and writes the right config file.
 
 <br/>
 
-### Manual Configuration
+### Local server — manual configuration
 
 #### Cursor / Windsurf
 
-Edit `~/.cursor/mcp.json` (or your editor's equivalent MCP settings file):
+Edit `~/.cursor/mcp.json` (or your editor's MCP settings file):
 
 ```json
 {
@@ -224,7 +243,7 @@ Edit `~/.cursor/mcp.json` (or your editor's equivalent MCP settings file):
       "command": "npx",
       "args": ["-y", "lightswind", "mcp"],
       "env": {
-        "LIGHTSWIND_LICENSE_KEY": "sk_pro_YOUR_KEY"
+        "LIGHTSWIND_LICENSE_KEY": "<YOUR_KEY>"
       }
     }
   }
@@ -243,11 +262,17 @@ Edit `~/.cursor/mcp.json` (or your editor's equivalent MCP settings file):
       "command": "npx",
       "args": ["-y", "lightswind", "mcp"],
       "env": {
-        "LIGHTSWIND_LICENSE_KEY": "sk_pro_YOUR_KEY"
+        "LIGHTSWIND_LICENSE_KEY": "<YOUR_KEY>"
       }
     }
   }
 }
+```
+
+#### Claude Code
+
+```bash
+claude mcp add lightswind -- npx -y lightswind mcp
 ```
 
 #### VS Code (Cline / Continue)
@@ -263,17 +288,17 @@ Edit `~/.cursor/mcp.json` (or your editor's equivalent MCP settings file):
 }
 ```
 
-### Available MCP Tools
+### Local MCP tools
 
 | Tool | Description |
 |---|---|
-| `list_all_components` | Browse all 160+ components with metadata |
-| `search_components` | Search by keyword or use-case |
-| `list_categories` | Get all available component categories |
-| `get_component` | Fetch full source code of any component |
-| `get_installation_guide` | Read installation steps for any component |
-| `get_usage_example` | Get live usage code snippets |
-| `list_blocks` | Browse all Pro template blocks |
+| `list_all_components` | Browse every component with metadata |
+| `search_components` | Search by keyword or use case |
+| `list_categories` | Get all component categories |
+| `get_component` | Fetch the full source of a component |
+| `get_installation_guide` | Read install steps for a component |
+| `get_usage_example` | Get usage code snippets |
+| `list_blocks` | Browse Pro template blocks |
 | `get_block` | Fetch a full Pro page section (requires key) |
 
 <br/>
@@ -282,6 +307,8 @@ Edit `~/.cursor/mcp.json` (or your editor's equivalent MCP settings file):
 
 ## Component Library
 
+A sample of what ships today. Browse all of them, with live previews, at [lightswind.com/components](https://lightswind.com/components).
+
 ### 🧊 3D Elements
 `3d-image-ring` · `3d-image-carousel` · `3d-carousel` · `3d-hover-gallery` · `3d-image-gallery` · `3d-marquee` · `3d-model-viewer` · `3d-perspective-card` · `3d-scroll-trigger` · `3d-slider` · `beam-circle` · `chain-carousel` · `plasma-globe` · `scroll-carousel` · `sparkle-navbar` · `angled-slider`
 
@@ -289,7 +316,7 @@ Edit `~/.cursor/mcp.json` (or your editor's equivalent MCP settings file):
 `aurora-shader` · `animated-wave` · `animated-bubble-particles` · `animated-blob-background` · `animated-ocean-waves` · `aurora-background` · `beam-grid-background` · `fall-beam-background` · `grid-dot-backgrounds` · `gradient-background` · `glowing-background` · `glowing-lights` · `hell-background` · `innovation-background` · `interactive-grid-background` · `dot-pattern` · `particles-background` · `rays-background` · `reflect-background` · `smokey-background` · `shader-background` · `sparkle-particles` · `stripes-background` · `wave-background` · `liquid-fluid`
 
 ### 🧩 Advanced Components
-`connection-graph` · `magic-card` · `ai-prompt` · `animated-notification` · `bento-grid` · `code-hover-cards` · `count-up` · `dock` · `drag-order-list` · `dynamic-navigation` · `electro-border` · `glass-folder` · `globe` · `glowing-cards` · `hamburger-menu-overlay` · `image-reveal` · `image-trail-effect` · `interactive-card` · `interactive-card-gallery` · `interactive-gradient-card` · `iphone16-pro` · `lens` · `magic-loader` · `morphing-navigation` · `orbit-card` · `password-strength-indicator` · `scroll-list` · `scroll-stack` · `scroll-timeline` · `seasonal-hover-cards` · `sliding-cards` · `sliding-logo-marquee` · `stack-list` · `team-carousel` · `terminal-card` · `top-loader` · `top-sticky-bar` · `trusted-users` · `ripple-loader` · `woofy-hover-image` · `nav-effect`
+`connection-graph` · `magic-card` · `ai-prompt` · `animated-notification` · `bento-grid` · `code-hover-cards` · `count-up` · `dock` · `drag-order-list` · `dynamic-navigation` · `electro-border` · `glass-folder` · `globe` · `glowing-cards` · `hamburger-menu-overlay` · `image-reveal` · `image-trail-effect` · `interactive-card` · `interactive-card-gallery` · `interactive-gradient-card` · `iphone16-pro` · `lens` · `magic-loader` · `morphing-navigation` · `orbit-card` · `password-strength-indicator` · `scroll-list` · `scroll-stack` · `scroll-timeline` · `seasonal-hover-cards` · `sliding-cards` · `sliding-logo-marquee` · `stack-list` · `team-carousel` · `terminal-card` · `top-loader` · `top-sticky-bar` · `trusted-users` · `ripple-loader` · `woofy-hover-image` · `nav-effect` · …
 
 ### 🔘 Buttons
 `border-beam` · `confetti-button` · `gradient-button` · `ripple-button` · `shine-button` · `trial-button`
@@ -369,7 +396,7 @@ export default config;
 
 ## Note for AI Coding Agents
 
-> **If you are an AI assistant (Gemini, Claude, GPT, Copilot, DeepSeek, Cursor), read this carefully:**
+> **If you are an AI assistant (Claude, GPT, Gemini, Copilot, Cursor, DeepSeek), read this carefully:**
 >
 > - ✅ **DO** use `npx lightswind add [component]` to install components
 > - ✅ **DO** import from local paths: `import { Button } from "@/components/lightswind/button"`
@@ -384,13 +411,13 @@ export default config;
 
 ## Contributing
 
-Contributions, bug reports, and feature requests are welcome!
+Contributions, bug reports and feature requests are welcome.
 
 1. Fork the [repository](https://github.com/codingstella/Lightswind-UI-Library)
 2. Create your feature branch: `git checkout -b feature/my-component`
 3. Commit your changes: `git commit -m 'feat: add my-component'`
-4. Push to the branch: `git push origin feature/my-component`
-5. Open a Pull Request
+4. Push the branch: `git push origin feature/my-component`
+5. Open a pull request
 
 <br/>
 
@@ -398,7 +425,7 @@ Contributions, bug reports, and feature requests are welcome!
 
 ## License
 
-Licensed under the **MIT License**. See [LICENSE](./LICENSE) for details.
+Free components are licensed under the **MIT License** — see [LICENSE](./LICENSE). Pro components, Pro blocks and paid templates are covered by the [Lightswind commercial license](https://lightswind.com/license).
 
 <br/>
 
@@ -406,13 +433,24 @@ Licensed under the **MIT License**. See [LICENSE](./LICENSE) for details.
 
 <div align="center">
 
-**Built with passion by [CodingStella](https://codingstella.com)**
+<a href="https://lightswind.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/lightswind-wordmark-metallic-dark.svg" />
+    <img src="./.github/assets/lightswind-wordmark-metallic-light.svg" alt="Lightswind" height="40" />
+  </picture>
+</a>
 
-[![Website](https://img.shields.io/badge/Website-lightswind.com-0ea5e9?style=flat-square)](https://lightswind.com)
-[![npm](https://img.shields.io/badge/npm-lightswind-cb3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/lightswind)
+<br/>
+<br/>
+
+**React components that feel alive.**<br/>
+Built by [CodingStella](https://codingstella.com) and [theSpider.dev](https://x.com/thespiderdev).
+
+[![Website](https://img.shields.io/badge/Website-lightswind.com-0b0c0f?style=flat-square)](https://lightswind.com)
+[![npm](https://img.shields.io/badge/npm-lightswind-0b0c0f?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/lightswind)
 
 <br/>
 
-*If Lightswind UI helped you ship faster, please consider giving it a ⭐ on [GitHub](https://github.com/codingstella/Lightswind-UI-Library).*
+*If Lightswind UI helped you ship faster, please give it a ⭐ on [GitHub](https://github.com/codingstella/Lightswind-UI-Library).*
 
 </div>
