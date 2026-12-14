@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://lightswind.com">
-  <img src="./.github/assets/lightswind-banner.png" alt="Lightswind — React components that feel alive" width="100%" />
+  <img src="https://raw.githubusercontent.com/codingstella/Lightswind-UI-Library/main/.github/assets/lightswind-banner.png" alt="Lightswind — React components that feel alive" width="100%" />
 </a>
 
 <br/>
@@ -435,8 +435,8 @@ Free components are licensed under the **MIT License** — see [LICENSE](./LICEN
 
 <a href="https://lightswind.com">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/lightswind-wordmark-metallic-dark.svg" />
-    <img src="./.github/assets/lightswind-wordmark-metallic-light.svg" alt="Lightswind" height="40" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/codingstella/Lightswind-UI-Library/main/.github/assets/lightswind-wordmark-metallic-dark.svg" />
+    <img src="https://raw.githubusercontent.com/codingstella/Lightswind-UI-Library/main/.github/assets/lightswind-wordmark-metallic-light.svg" alt="Lightswind" height="40" />
   </picture>
 </a>
 
