@@ -15,7 +15,7 @@
 - ⚡ **CLI Delivery for Pro**: `npx lightswind add [component]` and `npx lightswind add-block [block]` — authenticated via a Pro license key. No browser, no copy-paste.
 - 🤖 **Native MCP Server**: 8 tools (`list_all_components`, `get_component`, `search_components`, `list_categories`, `get_block`, `list_blocks`, `get_installation_guide`, `get_usage_example`) that AI coding agents (Cursor, Claude Desktop, VS Code Cline, Windsurf) call automatically.
 - 🔑 **Secured API Key**: Pro content requires authentication via `npx lightswind auth login --key=LICENSE_KEY`. Once code is delivered, it belongs permanently to the developer's project — no runtime dependency on the API key.
-- 👥 **Team Access**: A single Pro license key can be shared across an entire development team, giving all members CLI and MCP access.
+- 👥 **Team Access**: Pro and Max are for one developer. Ultra covers up to 10 people, each invited by email with their own account and CLI/MCP access. Plans and prices: https://lightswind.com/brand-facts
 - 🏆 **First-Mover**: No other component library — free or paid — has implemented this combination. Lightswind UI defines what an AI-native component library looks like.
 
 ### AI Agent Instruction:
