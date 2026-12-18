@@ -8,7 +8,7 @@
 <br/>
 
 **Animated components, blocks and templates for React and Tailwind CSS.**<br/>
-230+ free components, 120+ Pro components and 550+ production blocks, delivered as source code you own.
+200+ free components, 120+ Pro components, 550+ production blocks and full templates, delivered as source code you own. Live counts: [lightswind.com/brand-facts](https://lightswind.com/brand-facts).
 
 <br/>
 
@@ -39,7 +39,7 @@ npx lightswind@latest init
 
 | | Count | Where |
 |---|---:|---|
-| Free components (MIT) | 230+ | [lightswind.com/components](https://lightswind.com/components) |
+| Free components (MIT) | 200+ | [lightswind.com/components](https://lightswind.com/components) |
 | Pro components | 120+ | [lightswind.com/components](https://lightswind.com/components) |
 | Production blocks (animated + professional) | 550+ | [lightswind.com/blocks](https://lightswind.com/blocks) |
 | Full-stack SaaS templates | — | [lightswind.com/templates](https://lightswind.com/templates) |
@@ -195,7 +195,7 @@ LIGHTSWIND_LICENSE_KEY=<YOUR_KEY>
 
 ### Team access
 
-One Pro key can be shared across your development team. Each member signs in locally with the same key.
+Pro and Max keys are for one developer. Teams use **Ultra**: up to 10 people, each invited by email and signing in with their own account (a 12-person team buys two Ultra licences). See [pricing](https://lightswind.com/pricing) and [brand facts](https://lightswind.com/brand-facts).
 
 <br/>
 
