@@ -11,7 +11,7 @@ import {
   useMotionValue,
 } from 'framer-motion';
 import { wrap } from '@motionone/utils';
-import { cn } from '@/components/lib/utils';
+import { cn } from '@/lib/utils';
 
 interface TextScrollMarqueeProps {
   children: string;

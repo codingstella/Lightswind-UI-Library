@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as ReactDOM from "react-dom";
-import { cn } from "@/components/lib/utils"; // Assuming a utility for classnames
+import { cn } from "@/lib/utils"; // Assuming a utility for classnames
 import { X } from "lucide-react";
 import { motion, AnimatePresence, HTMLMotionProps } from "framer-motion";
 

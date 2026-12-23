@@ -19,7 +19,7 @@ import {
   useVelocity,
 } from "framer-motion";
 import type { MotionValue } from "framer-motion";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 /* -------------------------
    Utility: wrap (unchanged)

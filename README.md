@@ -8,10 +8,13 @@
 <br/>
 
 **Animated components, blocks and templates for React and Tailwind CSS.**<br/>
-200+ free components, 120+ Pro components, 550+ production blocks and full templates, delivered as source code you own. Live counts: [lightswind.com/brand-facts](https://lightswind.com/brand-facts).
+<!--stat:freeComponents-->210+<!--/stat--> free components, <!--stat:proComponents-->130+<!--/stat--> Pro components, <!--stat:blocks-->550+<!--/stat--> production blocks and full templates, delivered as source code you own. Live counts: [lightswind.com/brand-facts](https://lightswind.com/brand-facts).
 
 <br/>
 
+[![components](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flightswind.com%2F.well-known%2Fbrand-facts.json&query=%24.library.components&label=components&style=flat-square&color=0b0c0f)](https://lightswind.com/brand-facts)
+[![free](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flightswind.com%2F.well-known%2Fbrand-facts.json&query=%24.library.freeComponents&label=free&style=flat-square&color=0b0c0f)](https://lightswind.com/brand-facts)
+[![blocks](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Flightswind.com%2F.well-known%2Fbrand-facts.json&query=%24.library.blocks&label=blocks&style=flat-square&color=0b0c0f)](https://lightswind.com/brand-facts)
 [![npm version](https://img.shields.io/npm/v/lightswind?style=flat-square&label=npm&color=0b0c0f)](https://www.npmjs.com/package/lightswind)
 [![npm downloads](https://img.shields.io/npm/dm/lightswind?style=flat-square&label=downloads&color=0b0c0f)](https://www.npmjs.com/package/lightswind)
 [![GitHub stars](https://img.shields.io/github/stars/codingstella/Lightswind-UI-Library?style=flat-square&label=stars&color=0b0c0f)](https://github.com/codingstella/Lightswind-UI-Library)
@@ -39,10 +42,10 @@ npx lightswind@latest init
 
 | | Count | Where |
 |---|---:|---|
-| Free components (MIT) | 200+ | [lightswind.com/components](https://lightswind.com/components) |
-| Pro components | 120+ | [lightswind.com/components](https://lightswind.com/components) |
-| Production blocks (animated + professional) | 550+ | [lightswind.com/blocks](https://lightswind.com/blocks) |
-| Full-stack SaaS templates | — | [lightswind.com/templates](https://lightswind.com/templates) |
+| Free components (MIT) | <!--stat:freeComponents-->210+<!--/stat--> | [lightswind.com/components](https://lightswind.com/components) |
+| Pro components | <!--stat:proComponents-->130+<!--/stat--> | [lightswind.com/components](https://lightswind.com/components) |
+| Production blocks (animated + professional) | <!--stat:blocks-->550+<!--/stat--> | [lightswind.com/blocks](https://lightswind.com/blocks) |
+| Full-stack SaaS templates | <!--stat:templates-->10<!--/stat--> | [lightswind.com/templates](https://lightswind.com/templates) |
 
 <br/>
 
@@ -52,7 +55,7 @@ npx lightswind@latest init
 |---|:---:|:---:|:---:|:---:|
 | Copy-paste source ownership | ✅ | ✅ | ❌ | ❌ |
 | Smart CLI delivery | ✅ | ✅ | ❌ | ❌ |
-| MCP server for AI agents | ✅ | ✅ | ❌ | ❌ |
+| MCP server for AI agents | ✅ | ✅ | ❌ | ✅ |
 | Pro CLI & authenticated delivery | ✅ | ❌ | ❌ | ❌ |
 | 3D & WebGL shader components | ✅ | ❌ | ❌ | ❌ |
 | Built-in Framer Motion & GSAP animations | ✅ | ❌ | ❌ | ❌ |
@@ -69,7 +72,7 @@ npx lightswind@latest init
 - **Node.js** 18+
 - **React** 18 or 19
 - **Tailwind CSS** v3 or v4
-- A **Next.js** (App or Pages Router), **Vite**, **Remix** or **CRA** project
+- A **Next.js** (App or Pages Router) or **Vite** project
 
 <br/>
 
@@ -104,6 +107,18 @@ npx lightswind@latest add toast
 ```
 
 The CLI resolves prerequisites for you: if `toast` needs `progress`, both are installed.
+
+<br/>
+
+#### Already using shadcn/ui?
+
+Free components in this repository also install with the shadcn CLI, no account needed:
+
+```bash
+npx shadcn@latest add codingstella/Lightswind-UI-Library/border-beam
+```
+
+They land in `components/ui/`, so import them from `@/components/ui/border-beam`.
 
 <br/>
 
@@ -174,7 +189,7 @@ Lightswind Pro unlocks **premium components**, **Pro page blocks** and authentic
 
 ### Authenticate your CLI
 
-Get your license key from the [Lightswind dashboard](https://lightswind.com/setting/license), then run:
+Get your license key from the [Lightswind dashboard](https://lightswind.com/dashboard/license), then run:
 
 ```bash
 npx lightswind@latest auth login --key=<YOUR_KEY>
@@ -190,7 +205,7 @@ npx lightswind@latest add-block saas-hero
 ### Environment variable (CI/CD)
 
 ```env
-LIGHTSWIND_LICENSE_KEY=<YOUR_KEY>
+LIGHTSWIND_API_KEY=<YOUR_KEY>
 ```
 
 ### Team access
@@ -243,7 +258,7 @@ Edit `~/.cursor/mcp.json` (or your editor's MCP settings file):
       "command": "npx",
       "args": ["-y", "lightswind", "mcp"],
       "env": {
-        "LIGHTSWIND_LICENSE_KEY": "<YOUR_KEY>"
+        "LIGHTSWIND_API_KEY": "<YOUR_KEY>"
       }
     }
   }
@@ -262,7 +277,7 @@ Edit `~/.cursor/mcp.json` (or your editor's MCP settings file):
       "command": "npx",
       "args": ["-y", "lightswind", "mcp"],
       "env": {
-        "LIGHTSWIND_LICENSE_KEY": "<YOUR_KEY>"
+        "LIGHTSWIND_API_KEY": "<YOUR_KEY>"
       }
     }
   }

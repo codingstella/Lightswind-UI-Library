@@ -1,7 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence, HTMLMotionProps } from "framer-motion";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@/components/lib/utils"; // Assuming you have a utility for combining class names
+import { cn } from "@/lib/utils"; // Assuming you have a utility for combining class names
 
 // --- Context ---
 interface CollapsibleContextValue {

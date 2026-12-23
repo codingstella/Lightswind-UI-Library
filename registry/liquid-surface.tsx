@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 // --- Types ---
 export interface LiquidSurfaceProps {

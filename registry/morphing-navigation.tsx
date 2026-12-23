@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface MorphingNavigationLink {
   id: string;

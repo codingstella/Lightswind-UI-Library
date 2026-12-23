@@ -1,7 +1,7 @@
 {
-  "$schema": "https://lightswind.com/schema/registry-item.json",
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "toaster",
-  "type": "lightswind:ui",
+  "type": "registry:ui",
   "title": "Toaster",
   "description": "A root-level component to render toast notifications.",
   "author": "CodingStella <https://codingstella.com>",
@@ -10,14 +10,18 @@
   },
   "files": [
     {
-      "path": "r/toaster.tsx",
-      "type": "lightswind:ui",
+      "path": "registry/toaster.tsx",
+      "type": "registry:ui",
       "target": "components/ui/toaster.tsx",
-      "content": "\r\nimport * as React from \"react\";\r\nimport { useToast } from \"@/components/hooks/use-toast\";\r\nimport {\r\n  Toast,\r\n  ToastClose,\r\n  ToastDescription,\r\n  ToastProvider,\r\n  ToastTitle,\r\n  ToastViewport,\r\n  ToastPosition,\r\n} from \"./toast\";\r\nimport { X } from \"lucide-react\";\r\nimport { AnimatePresence } from \"framer-motion\";\r\n\r\nexport interface ToasterProps {\r\n  position?: ToastPosition;\r\n}\r\n\r\nexport function Toaster({ position = \"top-right\" }: ToasterProps) {\r\n  const { toasts, dismiss } = useToast();\r\n\r\n  return (\r\n    <ToastProvider>\r\n      <ToastViewport position={position}>\r\n        <AnimatePresence mode=\"popLayout\">\r\n          {toasts.map(({ id, title, description, action, type, variant, duration, ...props }) => {\r\n            // Map toast type to variant if variant is not provided\r\n            const toastVariant = variant || (\r\n              type === \"success\" ? \"success\" :\r\n                type === \"warning\" ? \"warning\" :\r\n                  type === \"info\" ? \"info\" :\r\n                    type === \"destructive\" ? \"destructive\" :\r\n                      \"default\"\r\n            );\r\n\r\n            return (\r\n              <Toast\r\n                key={id}\r\n                {...props}\r\n                variant={toastVariant}\r\n                duration={duration}\r\n                onOpenChange={(open) => {\r\n                  if (!open) dismiss(id);\r\n                }}\r\n              >\r\n                <div className=\"grid gap-1\">\r\n                  {title && <ToastTitle>{title}</ToastTitle>}\r\n                  {description && <ToastDescription>{description}</ToastDescription>}\r\n                </div>\r\n                {action}\r\n              </Toast>\r\n            );\r\n          })}\r\n        </AnimatePresence>\r\n      </ToastViewport>\r\n    </ToastProvider>\r\n  );\r\n}"
+      "content": "\nimport * as React from \"react\";\nimport { useToast } from \"@/hooks/use-toast\";\nimport {\n  Toast,\n  ToastClose,\n  ToastDescription,\n  ToastProvider,\n  ToastTitle,\n  ToastViewport,\n  ToastPosition,\n} from \"./toast\";\nimport { X } from \"lucide-react\";\nimport { AnimatePresence } from \"framer-motion\";\n\nexport interface ToasterProps {\n  position?: ToastPosition;\n}\n\nexport function Toaster({ position = \"top-right\" }: ToasterProps) {\n  const { toasts, dismiss } = useToast();\n\n  return (\n    <ToastProvider>\n      <ToastViewport position={position}>\n        <AnimatePresence mode=\"popLayout\">\n          {toasts.map(({ id, title, description, action, type, variant, duration, ...props }) => {\n            // Map toast type to variant if variant is not provided\n            const toastVariant = variant || (\n              type === \"success\" ? \"success\" :\n                type === \"warning\" ? \"warning\" :\n                  type === \"info\" ? \"info\" :\n                    type === \"destructive\" ? \"destructive\" :\n                      \"default\"\n            );\n\n            return (\n              <Toast\n                key={id}\n                {...props}\n                variant={toastVariant}\n                duration={duration}\n                onOpenChange={(open) => {\n                  if (!open) dismiss(id);\n                }}\n              >\n                <div className=\"grid gap-1\">\n                  {title && <ToastTitle>{title}</ToastTitle>}\n                  {description && <ToastDescription>{description}</ToastDescription>}\n                </div>\n                {action}\n              </Toast>\n            );\n          })}\n        </AnimatePresence>\n      </ToastViewport>\n    </ToastProvider>\n  );\n}"
     }
   ],
   "dependencies": [
     "framer-motion",
     "lucide-react"
+  ],
+  "registryDependencies": [
+    "codingstella/Lightswind-UI-Library/toast",
+    "codingstella/Lightswind-UI-Library/use-toast"
   ]
 }

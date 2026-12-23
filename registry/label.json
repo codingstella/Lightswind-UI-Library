@@ -1,7 +1,7 @@
 {
-  "$schema": "https://lightswind.com/schema/registry-item.json",
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "label",
-  "type": "lightswind:ui",
+  "type": "registry:ui",
   "title": "Label",
   "description": "A form label with accessible association to its input.",
   "author": "CodingStella <https://codingstella.com>",
@@ -10,10 +10,10 @@
   },
   "files": [
     {
-      "path": "r/label.tsx",
-      "type": "lightswind:ui",
+      "path": "registry/label.tsx",
+      "type": "registry:ui",
       "target": "components/ui/label.tsx",
-      "content": "\r\nimport * as React from \"react\";\r\nimport { cn } from \"@/components/lib/utils\";\r\n\r\nexport interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {\r\n  htmlFor?: string;\r\n}\r\n\r\nconst Label = React.forwardRef<HTMLLabelElement, LabelProps>(\r\n  ({ className, htmlFor, ...props }, ref) => {\r\n    return (\r\n      <label\r\n        ref={ref}\r\n        htmlFor={htmlFor}\r\n        className={cn(\r\n          \"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\",\r\n          className\r\n        )}\r\n        {...props}\r\n      />\r\n    );\r\n  }\r\n);\r\nLabel.displayName = \"Label\";\r\n\r\nexport { Label };\r\n"
+      "content": "\nimport * as React from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {\n  htmlFor?: string;\n}\n\nconst Label = React.forwardRef<HTMLLabelElement, LabelProps>(\n  ({ className, htmlFor, ...props }, ref) => {\n    return (\n      <label\n        ref={ref}\n        htmlFor={htmlFor}\n        className={cn(\n          \"text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70\",\n          className\n        )}\n        {...props}\n      />\n    );\n  }\n);\nLabel.displayName = \"Label\";\n\nexport { Label };\n"
     }
   ],
   "dependencies": [

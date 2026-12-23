@@ -1,7 +1,7 @@
 {
-  "$schema": "https://lightswind.com/schema/registry-item.json",
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stripes-background",
-  "type": "lightswind:ui",
+  "type": "registry:ui",
   "title": "Stripes Background",
   "description": "A CSS animated diagonal stripes background pattern.",
   "author": "CodingStella <https://codingstella.com>",
@@ -10,10 +10,10 @@
   },
   "files": [
     {
-      "path": "r/stripes-background.tsx",
-      "type": "lightswind:ui",
+      "path": "registry/stripes-background.tsx",
+      "type": "registry:ui",
       "target": "components/ui/stripes-background.tsx",
-      "content": "// components/ui/StripesBackground.tsx\r\nimport React from \"react\";\r\nimport clsx from \"clsx\";\r\n\r\ninterface StripesBackgroundProps {\r\n  className?: string;\r\n  position?: \"left\" | \"right\" | \"top\" | \"bottom\" | \"full\";\r\n  width?: string;\r\n  height?: string;\r\n  opacity?: string;\r\n}\r\n\r\nconst StripesBackground: React.FC<StripesBackgroundProps> = ({\r\n  className,\r\n  position = \"right\",\r\n  width = \"w-full\",\r\n  height = \"h-full\",\r\n  opacity = \"opacity-30\", // This opacity applies to the div itself\r\n}) => {\r\n  const positionStyles = {\r\n    right: \"absolute top-0 right-0\",\r\n    left: \"absolute top-0 left-0\",\r\n    top: \"absolute top-0 left-0 w-full h-32\",\r\n    bottom: \"absolute bottom-0 left-0 w-full h-32\",\r\n    full: \"absolute inset-0\",\r\n  };\r\n\r\n  return (\r\n    <div\r\n      className={clsx(\r\n        \"pointer-events-none z-10\",\r\n        \"bg-[repeating-linear-gradient(45deg,_#00000066_0px,_#00000066_1px,_transparent_1px,_transparent_6px)]\",\r\n        \"dark:bg-[repeating-linear-gradient(45deg,_#ffffff66_0px,_#ffffff66_1px,_transparent_1px,_transparent_6px)]\",\r\n        positionStyles[position],\r\n        width,\r\n        height,\r\n        opacity,\r\n        className\r\n      )}\r\n    />\r\n  );\r\n};\r\n\r\nexport default StripesBackground;\r\n"
+      "content": "// components/ui/StripesBackground.tsx\nimport React from \"react\";\nimport clsx from \"clsx\";\n\ninterface StripesBackgroundProps {\n  className?: string;\n  position?: \"left\" | \"right\" | \"top\" | \"bottom\" | \"full\";\n  width?: string;\n  height?: string;\n  opacity?: string;\n}\n\nconst StripesBackground: React.FC<StripesBackgroundProps> = ({\n  className,\n  position = \"right\",\n  width = \"w-full\",\n  height = \"h-full\",\n  opacity = \"opacity-30\", // This opacity applies to the div itself\n}) => {\n  const positionStyles = {\n    right: \"absolute top-0 right-0\",\n    left: \"absolute top-0 left-0\",\n    top: \"absolute top-0 left-0 w-full h-32\",\n    bottom: \"absolute bottom-0 left-0 w-full h-32\",\n    full: \"absolute inset-0\",\n  };\n\n  return (\n    <div\n      className={clsx(\n        \"pointer-events-none z-10\",\n        \"bg-[repeating-linear-gradient(45deg,_#00000066_0px,_#00000066_1px,_transparent_1px,_transparent_6px)]\",\n        \"dark:bg-[repeating-linear-gradient(45deg,_#ffffff66_0px,_#ffffff66_1px,_transparent_1px,_transparent_6px)]\",\n        positionStyles[position],\n        width,\n        height,\n        opacity,\n        className\n      )}\n    />\n  );\n};\n\nexport default StripesBackground;\n"
     }
   ],
   "dependencies": [

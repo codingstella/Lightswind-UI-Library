@@ -1,6 +1,6 @@
 import React from "react";
 import { Star } from "lucide-react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 import { CountUp } from "./count-up";
 import Image from "next/image";
 import Link from "next/link";

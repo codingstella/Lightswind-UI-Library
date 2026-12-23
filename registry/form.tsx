@@ -9,7 +9,7 @@ import {
 } from "react-hook-form";
 import { motion, AnimatePresence, HTMLMotionProps } from "framer-motion"; // Import HTMLMotionProps
 
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 import { Label } from "./label";
 
 const Form = FormProvider;

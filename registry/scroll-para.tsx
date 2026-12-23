@@ -4,7 +4,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface ScrollParaProps {
   /**

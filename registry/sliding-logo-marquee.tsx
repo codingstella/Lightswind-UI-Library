@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState, useMemo } from "react";
 // Import your actual utility
-import { cn } from "@/components/lib/utils"; // Assuming this is your actual path
+import { cn } from "@/lib/utils"; // Assuming this is your actual path
 import { Pause, Play } from "lucide-react";
 
 // --- Interfaces (Kept for completeness) ---

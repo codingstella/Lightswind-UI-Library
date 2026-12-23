@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
-import { cn } from '@/components/lib/utils';
+import { cn } from '@/lib/utils';
 import * as THREE from 'three';
 
 export interface WoofyHoverImageProps {

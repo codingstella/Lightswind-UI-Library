@@ -3,7 +3,7 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Transition } from "framer-motion";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface RaysBackgroundProps {
   theme?: "light" | "dark";

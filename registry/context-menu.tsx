@@ -1,7 +1,7 @@
 
 import * as React from "react";
 import { Check, ChevronRight, Circle } from "lucide-react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 type ContextMenuContextValue = {
   open: boolean;

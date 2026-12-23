@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 import { motion, HTMLMotionProps, AnimatePresence } from "framer-motion";
 import { BorderBeam } from "./border-beam";
 

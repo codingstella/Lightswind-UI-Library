@@ -8,7 +8,7 @@ import {
   useDragControls,
 } from "framer-motion";
 import { GripVertical, X, Plus } from "lucide-react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface ReorderItem {
   id: string;

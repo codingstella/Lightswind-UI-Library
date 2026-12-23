@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Flipper, Flipped } from "react-flip-toolkit";
 import { X } from "lucide-react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 import { v4 as uuidv4 } from "uuid";
 
 export interface NotificationUser {

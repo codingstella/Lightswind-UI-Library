@@ -15,7 +15,7 @@ import {
   ChevronRight,
   Monitor
 } from "lucide-react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface FluidActionPanelProps {
   position?: "bottom-right" | "bottom-left" | "top-right" | "top-left";

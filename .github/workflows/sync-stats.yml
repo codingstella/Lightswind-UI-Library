@@ -1,0 +1,42 @@
+name: Sync library stats
+
+# Keeps the counts in README.md, LLMS.md and package.json equal to lightswind.com.
+# Commits only when a rounded number changes.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-stats
+
+jobs:
+  sync:
+    if: github.repository == 'codingstella/Lightswind-UI-Library'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the live counts
+        run: node scripts/sync-stats.mjs
+      - name: Commit changed counts
+        run: |
+          if git diff --quiet; then exit 0; fi
+          # The repository owner, so no bot shows up under Contributors.
+          git config user.name "codingstella"
+          git config user.email "127761646+codingstella@users.noreply.github.com"
+          git commit -am "docs: update library counts"
+          git push
+      # Optional: add a repository secret ABOUT_TOKEN (fine-grained token, Administration: write)
+      # to keep the About text on GitHub in step too.
+      - name: Update the About text
+        env:
+          GH_TOKEN: ${{ secrets.ABOUT_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "No ABOUT_TOKEN secret, skipping."; exit 0; fi
+          gh repo edit "$GITHUB_REPOSITORY" --description "$(node scripts/sync-stats.mjs --about)"

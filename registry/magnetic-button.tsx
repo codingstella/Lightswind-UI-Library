@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { motion, useSpring, useTransform } from "framer-motion";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface MagneticButtonProps {
   /** Button label or children */

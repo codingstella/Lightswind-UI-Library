@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { createNoise2D } from "simplex-noise";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface AnimatedWaveProps {
   className?: string;

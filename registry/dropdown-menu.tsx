@@ -2,7 +2,7 @@ import * as React from "react";
 import ReactDOM from "react-dom";
 import { cva } from "class-variance-authority";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface DropdownMenuContextType {
   open: boolean;

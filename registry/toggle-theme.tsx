@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Moon, Sun } from "lucide-react"
 import { flushSync } from "react-dom"
 
-import { cn } from "@/components/lib/utils"
+import { cn } from "@/lib/utils"
 
 // 1. Define the possible animation types (UPDATED to include all demo types)
 // NOTE: Type is renamed from 'AnimationType' to 'ThemeAnimationType' 

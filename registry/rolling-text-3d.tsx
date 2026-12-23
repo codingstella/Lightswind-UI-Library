@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface RollingText3DProps {
   /**

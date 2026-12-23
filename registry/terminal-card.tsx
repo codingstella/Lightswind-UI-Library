@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Copy, Terminal, Check } from "lucide-react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 const SyntaxHighlighter = dynamic(

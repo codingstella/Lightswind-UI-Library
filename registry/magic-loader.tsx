@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { useInView } from "framer-motion";
-import { cn } from '@/components/lib/utils';
+import { cn } from '@/lib/utils';
 
 interface Particle {
   radius: number;

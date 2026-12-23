@@ -1586,7 +1586,7 @@ async function installComponent(componentName, visited = new Set(), isCategoryIn
       console.error(`\n❌ Component '${componentName}' not found in the free registry.`);
       console.error("If this is a Pro component, please login first:");
       console.error("  npx lightswind auth login --key=YOUR_KEY");
-      console.error("  Get your key at: https://lightswind.com/setting/license");
+      console.error("  Get your key at: https://lightswind.com/dashboard/license");
       console.error("\nIf you believe this is a bug, check the component name at: https://lightswind.com/components\n");
       process.exit(1);
     }
@@ -2411,7 +2411,7 @@ if (command === "add" && arg === "add") {
         if (!key) {
           console.error("\n❌ Please specify your Pro API key.");
           console.error("Usage: npx lightswind auth login --key=<YOUR_KEY>");
-          console.error("You can generate a key at: https://lightswind.com/setting/license\n");
+          console.error("You can generate a key at: https://lightswind.com/dashboard/license\n");
           process.exit(1);
         }
         await handleLogin(key);

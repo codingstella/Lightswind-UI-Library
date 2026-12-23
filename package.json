@@ -6,7 +6,7 @@
     "url": "git+https://github.com/codingstella/Lightswind-UI-Library.git"
   },
   "version": "4.0.0",
-  "description": "Editable React and Tailwind CSS components: animated backgrounds, 3D effects, AI interfaces, dashboard and landing-page blocks, and full templates. Start with free components or choose Pro. Install with the CLI or an MCP-compatible editor.",
+  "description": "Add animated React and Tailwind CSS components to your project as source code. 340+ components, 210+ free (MIT), plus blocks, templates and an MCP server.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "exports": {
@@ -29,6 +29,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
+    "sync-stats": "node scripts/sync-stats.mjs",
     "pretest": "npm run build",
     "test": "node --test \"tests/*.test.mjs\""
   },

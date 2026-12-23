@@ -7,7 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { cn } from "@/components/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface TypingTextProps {
   children: ReactNode;
