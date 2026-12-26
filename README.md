@@ -8,7 +8,7 @@
 <br/>
 
 **Animated components, blocks and templates for React and Tailwind CSS.**<br/>
-<!--stat:freeComponents-->210+<!--/stat--> free components, <!--stat:proComponents-->130+<!--/stat--> Pro components, <!--stat:blocks-->550+<!--/stat--> production blocks and full templates, delivered as source code you own. Live counts: [lightswind.com/brand-facts](https://lightswind.com/brand-facts).
+<!--stat:freeComponents-->220+<!--/stat--> free components, <!--stat:proComponents-->130+<!--/stat--> Pro components, <!--stat:blocks-->550+<!--/stat--> production blocks and full templates, delivered as source code you own. Live counts: [lightswind.com/brand-facts](https://lightswind.com/brand-facts).
 
 <br/>
 
@@ -42,7 +42,7 @@ npx lightswind@latest init
 
 | | Count | Where |
 |---|---:|---|
-| Free components (MIT) | <!--stat:freeComponents-->210+<!--/stat--> | [lightswind.com/components](https://lightswind.com/components) |
+| Free components (MIT) | <!--stat:freeComponents-->220+<!--/stat--> | [lightswind.com/components](https://lightswind.com/components) |
 | Pro components | <!--stat:proComponents-->130+<!--/stat--> | [lightswind.com/components](https://lightswind.com/components) |
 | Production blocks (animated + professional) | <!--stat:blocks-->550+<!--/stat--> | [lightswind.com/blocks](https://lightswind.com/blocks) |
 | Full-stack SaaS templates | <!--stat:templates-->10<!--/stat--> | [lightswind.com/templates](https://lightswind.com/templates) |

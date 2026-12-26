@@ -6,7 +6,7 @@
     "url": "git+https://github.com/codingstella/Lightswind-UI-Library.git"
   },
   "version": "4.0.0",
-  "description": "Add animated React and Tailwind CSS components to your project as source code. 340+ components, 210+ free (MIT), plus blocks, templates and an MCP server.",
+  "description": "Add animated React and Tailwind CSS components to your project as source code. 350+ components, 220+ free (MIT), plus blocks, templates and an MCP server.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "exports": {

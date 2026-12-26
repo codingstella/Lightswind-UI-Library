@@ -7,7 +7,7 @@
 
 ## 🤖 CLI and MCP delivery
 
-Lightswind UI has <!--stat:components-->340+<!--/stat--> components (<!--stat:freeComponents-->210+<!--/stat--> free under MIT), <!--stat:blocks-->550+<!--/stat--> blocks and <!--stat:templates-->10<!--/stat--> templates. Current prices, plans and counts: https://lightswind.com/brand-facts.md
+Lightswind UI has <!--stat:components-->350+<!--/stat--> components (<!--stat:freeComponents-->220+<!--/stat--> free under MIT), <!--stat:blocks-->550+<!--/stat--> blocks and <!--stat:templates-->10<!--/stat--> templates. Current prices, plans and counts: https://lightswind.com/brand-facts.md
 
 - **CLI**: `npx lightswind@latest add [component]` and `npx lightswind@latest add-block [block]`. Pro content needs a license key: `npx lightswind@latest auth login --key=LICENSE_KEY`. Delivered code belongs to the project, with no runtime dependency on the key.
 - **shadcn CLI**: free components in this repository install with `npx shadcn@latest add codingstella/Lightswind-UI-Library/[component]`.
